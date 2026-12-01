@@ -76,28 +76,28 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DATA-01 | Pending | Pending |
-| DATA-02 | Pending | Pending |
-| DATA-03 | Pending | Pending |
-| SENT-01 | Pending | Pending |
-| SENT-02 | Pending | Pending |
-| SENT-03 | Pending | Pending |
-| XAI-01 | Pending | Pending |
-| XAI-02 | Pending | Pending |
-| BENCH-01 | Pending | Pending |
-| BENCH-02 | Pending | Pending |
-| URG-01 | Pending | Pending |
-| URG-02 | Pending | Pending |
-| LANG-01 | Pending | Pending |
-| LANG-02 | Pending | Pending |
-| UI-01 | Pending | Pending |
-| UI-02 | Pending | Pending |
+| DATA-01 | Phase 1 | Pending |
+| DATA-02 | Phase 1 | Pending |
+| DATA-03 | Phase 1 | Pending |
+| SENT-01 | Phase 2 | Pending |
+| SENT-02 | Phase 2 | Pending |
+| SENT-03 | Phase 2 | Pending |
+| XAI-01 | Phase 3 | Pending |
+| XAI-02 | Phase 3 | Pending |
+| BENCH-01 | Phase 4 | Pending |
+| BENCH-02 | Phase 4 | Pending |
+| URG-01 | Phase 5 | Pending |
+| URG-02 | Phase 5 | Pending |
+| LANG-01 | Phase 5 | Pending |
+| LANG-02 | Phase 5 | Pending |
+| UI-01 | Phase 6 | Pending |
+| UI-02 | Phase 6 | Pending |
 
 **Coverage:**
 - v1 requirements: 16 total
-- Mapped to phases: 0 (pending roadmap creation)
-- Unmapped: 16
+- Mapped to phases: 16
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-01*
-*Last updated: 2026-12-01 after initial definition*
+*Last updated: 2026-12-01 after roadmap creation*
