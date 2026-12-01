@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v1.1
 current_phase: 01
 current_phase_name: Foundation & Reproducible Data Pipeline
-status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-12-01T16:51:33.974Z"
+status: verifying
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-12-01T16:55:33.940Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 01 execution started
-state_head: f0829de176afc8e149e90f7dbfc8c3886169f9b6
+state_head: 4b995d785ded56d855d7a6e098859f280478a426
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 
 Phase: 01 (Foundation & Reproducible Data Pipeline) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-01 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 01 P01 | 6 min | 3 tasks | 19 files |
+| Phase 01 P02 | 3 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -69,6 +70,7 @@ Recent decisions affecting current work:
 - [Init]: Use Translate-then-Explain (Unicode + `lingua` + NLLB-200/`deep-translator` + glossary) for EN/HI/OR to preserve BioBERT + SHAP fidelity
 - [Init]: Decouple Clinical Urgency Triage from Negative sentiment polarity using negation/temporal guards and head+tail >128-token chunking
 - [Phase 01]: Used DataConfig dataclass with yaml.safe_load() and explicit UTF-8 encoding across all CSV/JSON/YAML I/O
+- [Phase 01]: Validated UCI ratings within [1, 10], deduplicated pre-subsetting, and excluded Neutral rows for binary Cleveland fallback
 
 ### Pending Todos
 
@@ -86,6 +88,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-01T16:51:33.949Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-12-01T16:55:33.913Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None
