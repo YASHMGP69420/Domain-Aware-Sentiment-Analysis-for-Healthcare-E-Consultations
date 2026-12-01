@@ -57,6 +57,55 @@ def load_config(path: str | Path = "configs/base.yaml") -> DataConfig:
     )
 
 
+@dataclass(frozen=True)
+class TrainConfig:
+    """Configuration for BioBERT fine-tuning and evaluation."""
+
+    seed: int = 42
+    model_name: str = "dmis-lab/biobert-base-cased-v1.1"
+    max_length: int = 128
+    do_lower_case: bool = False
+    processed_dir: str = "data/processed"
+    learning_rate: float = 2e-5
+    batch_size: int = 16
+    epochs: int = 3
+    weight_decay: float = 0.01
+    warmup_ratio: float = 0.1
+    metric_for_best_model: str = "macro_f1"
+    output_dir: str = "artifacts/models"
+    reports_dir: str = "artifacts/reports"
+
+
+def load_train_config(path: str | Path = "configs/base.yaml") -> TrainConfig:
+    """Load training configuration safely using yaml.safe_load()."""
+    config_path = Path(path)
+    with config_path.open("r", encoding="utf-8") as handle:
+        raw = yaml.safe_load(handle) or {}
+
+    if not isinstance(raw, dict):
+        raise ValueError(f"Expected mapping in config file {config_path}")
+
+    model_cfg = raw.get("model", {}) or {}
+    data_cfg = raw.get("data", {}) or {}
+    train_cfg = raw.get("training", {}) or {}
+
+    return TrainConfig(
+        seed=int(raw.get("seed", 42)),
+        model_name=str(model_cfg.get("name", "dmis-lab/biobert-base-cased-v1.1")),
+        max_length=int(model_cfg.get("max_length", 128)),
+        do_lower_case=bool(model_cfg.get("do_lower_case", False)),
+        processed_dir=str(data_cfg.get("processed_dir", "data/processed")),
+        learning_rate=float(train_cfg.get("learning_rate", 2e-5)),
+        batch_size=int(train_cfg.get("batch_size", 16)),
+        epochs=int(train_cfg.get("epochs", 3)),
+        weight_decay=float(train_cfg.get("weight_decay", 0.01)),
+        warmup_ratio=float(train_cfg.get("warmup_ratio", 0.1)),
+        metric_for_best_model=str(train_cfg.get("metric_for_best_model", "macro_f1")),
+        output_dir=str(train_cfg.get("output_dir", "artifacts/models")),
+        reports_dir=str(train_cfg.get("reports_dir", "artifacts/reports")),
+    )
+
+
 def set_seed(seed: int = 42) -> None:
     """Set deterministic RNG seeds across Python, NumPy, and PyTorch (if installed)."""
     random.seed(seed)

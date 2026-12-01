@@ -13,3 +13,13 @@ data:
   sample_path: "data/sample/sample_consultations.csv"
   uci_kaggle_slug: "jessicali9530/kuc-hackathon-winter-2018"
   cleveland_kaggle_slug: ""
+
+training:
+  learning_rate: 2.0e-5
+  batch_size: 16
+  epochs: 3
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  metric_for_best_model: "macro_f1"
+  output_dir: "artifacts/models"
+  reports_dir: "artifacts/reports"
