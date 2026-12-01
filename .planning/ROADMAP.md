@@ -45,9 +45,9 @@ Plans:
   1. User can fine-tune `dmis-lab/biobert-base-cased-v1.1` (`do_lower_case=False`, `max_length=128`, AdamW `lr=2e-5`, `batch_size=16`, `epochs=3`) for both binary and 3-class tasks on CPU, GPU, or Colab
   2. User can generate evaluation reports and plots covering Accuracy, Precision, Recall, Macro/Weighted F1, per-class and macro ROC-AUC, and Confusion Matrices
   3. User can run single-text and batch sentiment predictions from saved checkpoints without retraining
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 - [x] 02-01-PLAN.md
-- [ ] 02-02-PLAN.md
+- [x] 02-02-PLAN.md
 
 ### Phase 3: SHAP Token-Level Explainability
 **Goal**: Users can inspect transparent, word-level SHAP attributions for any BioBERT sentiment prediction with responsive local CPU execution
@@ -101,7 +101,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Reproducible Data Pipeline | 2/2 | Complete    | 2026-12-01 |
-| 2. BioBERT Sentiment & Evaluation | 1/2 | In Progress | - |
+| 2. BioBERT Sentiment & Evaluation | 2/2 | In Progress | - |
 | 3. SHAP Token-Level Explainability | 0/TBD | Not started | - |
 | 4. Multi-Model Benchmark Comparison | 0/TBD | Not started | - |
 | 5. Clinical Urgency & Multilingual Inference | 0/TBD | Not started | - |
