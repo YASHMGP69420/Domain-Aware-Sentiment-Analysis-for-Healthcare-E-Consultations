@@ -6,6 +6,7 @@ from healthcare_sentiment.models.biobert import (
     load_biobert_tokenizer,
     load_tokenized_splits,
 )
+from healthcare_sentiment.models.predict import SentimentPredictor
 from healthcare_sentiment.models.trainer import (
     WeightedTrainer,
     detect_device_and_precision,
@@ -13,6 +14,7 @@ from healthcare_sentiment.models.trainer import (
 )
 
 __all__ = [
+    "SentimentPredictor",
     "WeightedTrainer",
     "detect_device_and_precision",
     "get_label_maps",
