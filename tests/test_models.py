@@ -11,7 +11,11 @@ from transformers import BertConfig, BertForSequenceClassification, BertTokenize
 
 from healthcare_sentiment.config import TrainConfig, load_train_config
 from healthcare_sentiment.models.biobert import get_label_maps, load_tokenized_splits
-from healthcare_sentiment.models.trainer import WeightedTrainer, detect_device_and_precision, train_biobert
+from healthcare_sentiment.models.trainer import (
+    WeightedTrainer,
+    detect_device_and_precision,
+    train_biobert,
+)
 
 
 def _create_dummy_tokenizer_and_model(tmp_path: Path, num_labels: int = 3):

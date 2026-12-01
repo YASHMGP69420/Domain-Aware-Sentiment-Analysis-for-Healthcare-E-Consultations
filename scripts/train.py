@@ -6,6 +6,7 @@ import argparse
 from pathlib import Path
 
 from healthcare_sentiment.config import load_train_config
+from healthcare_sentiment.models.evaluate import evaluate_and_save
 from healthcare_sentiment.models.trainer import train_biobert
 
 ALLOWED_DATASETS = {"sample", "uci_drug_review", "cleveland_clinic"}
@@ -67,8 +68,12 @@ def main() -> None:
         epochs=args.epochs,
         unweighted=args.unweighted,
     )
-    print(f"Training complete for '{args.dataset}' ({len(val_ds)} val rows, labels={label_names}).")
-    _ = trainer
+    report_dir = Path(config.reports_dir) / f"{args.dataset}_biobert"
+    metrics = evaluate_and_save(trainer, val_ds, label_names, report_dir)
+    print(
+        f"Training complete for '{args.dataset}' ({len(val_ds)} val rows, "
+        f"macro_f1={metrics['macro_f1']:.4f}, accuracy={metrics['accuracy']:.4f})."
+    )
 
 
 if __name__ == "__main__":
