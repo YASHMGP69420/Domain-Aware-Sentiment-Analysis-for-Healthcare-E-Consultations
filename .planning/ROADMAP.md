@@ -12,7 +12,7 @@ This roadmap delivers a reproducible, domain-adaptive, and explainable biomedica
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation & Reproducible Data Pipeline** - Clean, deterministic dataset ingestion (Cleveland Clinic, UCI Drug Review, offline EN/HI/OR sample) and stratified 80/20 splitting
+- [x] **Phase 1: Foundation & Reproducible Data Pipeline** - Clean, deterministic dataset ingestion (Cleveland Clinic, UCI Drug Review, offline EN/HI/OR sample) and stratified 80/20 splitting (completed 2026-12-01)
 - [ ] **Phase 2: BioBERT Sentiment & Evaluation** - Fine-tuning, evaluation metrics/plots, and checkpoint inference for binary and 3-class BioBERT
 - [ ] **Phase 3: SHAP Token-Level Explainability** - Word-level SHAP attributions (`PartitionExplainer`) with subword merging and CPU `max_evals` tuning
 - [ ] **Phase 4: Multi-Model Benchmark Comparison** - Side-by-side 3-class evaluation of BioBERT, Bio_ClinicalBERT, and RoBERTa-base with exported metrics and plots
@@ -30,7 +30,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. User can load and preprocess Cleveland Clinic (binary) and UCI Drug Review (3-class) datasets with HTML entities unescaped and duplicate records removed before splitting
   2. User can run the data pipeline offline on CPU using the built-in `sample_consultations.csv` containing English, Hindi, and Odia examples
   3. User receives deterministic stratified 80/20 train/validation splits (`seed=42`) alongside balanced class weights for imbalanced 3-class training
-**Plans:** 2/2 plans executed
+**Plans:** 2/2 plans complete
 
 Plans:
 - [x] 01-01-PLAN.md — Walking skeleton, offline EN/HI/OR sample tracer, config/preprocessing/splits, and Wave 0 tests
@@ -98,7 +98,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Reproducible Data Pipeline | 2/2 | In Progress | - |
+| 1. Foundation & Reproducible Data Pipeline | 2/2 | Complete    | 2026-12-01 |
 | 2. BioBERT Sentiment & Evaluation | 0/TBD | Not started | - |
 | 3. SHAP Token-Level Explainability | 0/TBD | Not started | - |
 | 4. Multi-Model Benchmark Comparison | 0/TBD | Not started | - |
