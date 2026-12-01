@@ -13,7 +13,7 @@ This roadmap delivers a reproducible, domain-adaptive, and explainable biomedica
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation & Reproducible Data Pipeline** - Clean, deterministic dataset ingestion (Cleveland Clinic, UCI Drug Review, offline EN/HI/OR sample) and stratified 80/20 splitting (completed 2026-12-01)
-- [ ] **Phase 2: BioBERT Sentiment & Evaluation** - Fine-tuning, evaluation metrics/plots, and checkpoint inference for binary and 3-class BioBERT
+- [x] **Phase 2: BioBERT Sentiment & Evaluation** - Fine-tuning, evaluation metrics/plots, and checkpoint inference for binary and 3-class BioBERT (completed 2026-12-01)
 - [ ] **Phase 3: SHAP Token-Level Explainability** - Word-level SHAP attributions (`PartitionExplainer`) with subword merging and CPU `max_evals` tuning
 - [ ] **Phase 4: Multi-Model Benchmark Comparison** - Side-by-side 3-class evaluation of BioBERT, Bio_ClinicalBERT, and RoBERTa-base with exported metrics and plots
 - [ ] **Phase 5: Clinical Urgency & Multilingual Inference** - Independent Critical/Non-Critical urgency triage (negation/temporal guards, >128-token chunking) and EN/HI/OR Translate-then-Explain routing
@@ -45,7 +45,7 @@ Plans:
   1. User can fine-tune `dmis-lab/biobert-base-cased-v1.1` (`do_lower_case=False`, `max_length=128`, AdamW `lr=2e-5`, `batch_size=16`, `epochs=3`) for both binary and 3-class tasks on CPU, GPU, or Colab
   2. User can generate evaluation reports and plots covering Accuracy, Precision, Recall, Macro/Weighted F1, per-class and macro ROC-AUC, and Confusion Matrices
   3. User can run single-text and batch sentiment predictions from saved checkpoints without retraining
-**Plans**: 2/2 plans executed
+**Plans**: 2/2 plans complete
 - [x] 02-01-PLAN.md
 - [x] 02-02-PLAN.md
 
@@ -101,7 +101,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Reproducible Data Pipeline | 2/2 | Complete    | 2026-12-01 |
-| 2. BioBERT Sentiment & Evaluation | 2/2 | In Progress | - |
+| 2. BioBERT Sentiment & Evaluation | 2/2 | Complete    | 2026-12-01 |
 | 3. SHAP Token-Level Explainability | 0/TBD | Not started | - |
 | 4. Multi-Model Benchmark Comparison | 0/TBD | Not started | - |
 | 5. Clinical Urgency & Multilingual Inference | 0/TBD | Not started | - |
