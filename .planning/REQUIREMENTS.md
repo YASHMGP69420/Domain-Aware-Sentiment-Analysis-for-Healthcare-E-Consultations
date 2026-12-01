@@ -15,8 +15,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### BioBERT Sentiment & Evaluation
 
-- [ ] **SENT-01**: User can fine-tune `dmis-lab/biobert-base-cased-v1.1` (`do_lower_case=False`, `max_length=128`, AdamW `lr=2e-5`, `batch_size=16`, `epochs=3`) for binary and 3-class classification on CPU/GPU or Colab.
-- [ ] **SENT-02**: User can evaluate trained models with Accuracy, Precision, Recall, Macro/Weighted F1, per-class & macro ROC-AUC, and Confusion Matrix plots.
+- [x] **SENT-01**: User can fine-tune `dmis-lab/biobert-base-cased-v1.1` (`do_lower_case=False`, `max_length=128`, AdamW `lr=2e-5`, `batch_size=16`, `epochs=3`) for binary and 3-class classification on CPU/GPU or Colab.
+- [x] **SENT-02**: User can evaluate trained models with Accuracy, Precision, Recall, Macro/Weighted F1, per-class & macro ROC-AUC, and Confusion Matrix plots.
 - [ ] **SENT-03**: User can run single-text and batch sentiment inference from saved checkpoints without retraining.
 
 ### Explainability (SHAP)
@@ -79,8 +79,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DATA-01 | Phase 1 | Complete |
 | DATA-02 | Phase 1 | Complete |
 | DATA-03 | Phase 1 | Complete |
-| SENT-01 | Phase 2 | Pending |
-| SENT-02 | Phase 2 | Pending |
+| SENT-01 | Phase 2 | Complete |
+| SENT-02 | Phase 2 | Complete |
 | SENT-03 | Phase 2 | Pending |
 | XAI-01 | Phase 3 | Pending |
 | XAI-02 | Phase 3 | Pending |
