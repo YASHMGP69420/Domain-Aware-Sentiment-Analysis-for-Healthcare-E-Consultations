@@ -26,8 +26,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Model Benchmark
 
-- [ ] **BENCH-01**: User can run a side-by-side benchmark of `BioBERT`, `Bio_ClinicalBERT`, and `RoBERTa-base` on the identical 3-class split using each model's native tokenizer.
-- [ ] **BENCH-02**: Benchmark runner exports comparative `benchmark_metrics.json`, overlaid ROC-AUC curves, and confusion matrix plots.
+- [x] **BENCH-01**: User can run a side-by-side benchmark of `BioBERT`, `Bio_ClinicalBERT`, and `RoBERTa-base` on the identical 3-class split using each model's native tokenizer.
+- [x] **BENCH-02**: Benchmark runner exports comparative `benchmark_metrics.json`, overlaid ROC-AUC curves, and confusion matrix plots.
 
 ### Urgency Detection
 
@@ -84,8 +84,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SENT-03 | Phase 2 | Complete |
 | XAI-01 | Phase 3 | Complete |
 | XAI-02 | Phase 3 | Complete |
-| BENCH-01 | Phase 4 | Pending |
-| BENCH-02 | Phase 4 | Pending |
+| BENCH-01 | Phase 4 | Complete |
+| BENCH-02 | Phase 4 | Complete |
 | URG-01 | Phase 5 | Pending |
 | URG-02 | Phase 5 | Pending |
 | LANG-01 | Phase 5 | Pending |

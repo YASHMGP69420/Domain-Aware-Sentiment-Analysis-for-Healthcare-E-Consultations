@@ -68,7 +68,8 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. Researcher can run a side-by-side benchmark of `BioBERT`, `Bio_ClinicalBERT`, and `RoBERTa-base` on the identical 3-class validation split with each model using its own native tokenizer
   2. Researcher obtains exported `benchmark_metrics.json`, overlaid ROC-AUC curves, and side-by-side confusion matrix plots comparing all three models
-**Plans**: TBD
+**Plans**: 1/1 plans executed
+- [x] 04-01-PLAN.md
 
 ### Phase 5: Clinical Urgency & Multilingual Inference
 **Goal**: System accurately flags critical clinical urgency independent of sentiment polarity and routes English, Hindi, and Odia consultations through translation-backed inference
@@ -104,6 +105,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. Foundation & Reproducible Data Pipeline | 2/2 | Complete    | 2026-12-01 |
 | 2. BioBERT Sentiment & Evaluation | 2/2 | Complete    | 2026-12-01 |
 | 3. SHAP Token-Level Explainability | 1/1 | Complete    | 2026-12-01 |
-| 4. Multi-Model Benchmark Comparison | 0/TBD | Not started | - |
+| 4. Multi-Model Benchmark Comparison | 1/1 | In Progress | - |
 | 5. Clinical Urgency & Multilingual Inference | 0/TBD | Not started | - |
 | 6. Interactive Clinical Dashboard | 0/TBD | Not started | - |
