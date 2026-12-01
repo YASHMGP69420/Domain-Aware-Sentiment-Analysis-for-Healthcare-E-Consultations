@@ -30,7 +30,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. User can load and preprocess Cleveland Clinic (binary) and UCI Drug Review (3-class) datasets with HTML entities unescaped and duplicate records removed before splitting
   2. User can run the data pipeline offline on CPU using the built-in `sample_consultations.csv` containing English, Hindi, and Odia examples
   3. User receives deterministic stratified 80/20 train/validation splits (`seed=42`) alongside balanced class weights for imbalanced 3-class training
-**Plans**: TBD
+**Plans:** 2 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Walking skeleton, offline EN/HI/OR sample tracer, config/preprocessing/splits, and Wave 0 tests
+- [ ] 01-02-PLAN.md — UCI Drug Review (24K/--full) and Cleveland Clinic loaders with pre-split dedup and loader tests
 
 ### Phase 2: BioBERT Sentiment & Evaluation
 **Goal**: Users can fine-tune BioBERT on binary and 3-class medical sentiment, evaluate model performance with full clinical metrics, and run inference from saved checkpoints
