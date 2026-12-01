@@ -8,7 +8,12 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pandas as pd
-from transformers import BertConfig, BertForSequenceClassification, RobertaConfig, RobertaForSequenceClassification
+from transformers import (
+    BertConfig,
+    BertForSequenceClassification,
+    RobertaConfig,
+    RobertaForSequenceClassification,
+)
 
 from healthcare_sentiment.config import TrainConfig
 from healthcare_sentiment.models.benchmark import (
