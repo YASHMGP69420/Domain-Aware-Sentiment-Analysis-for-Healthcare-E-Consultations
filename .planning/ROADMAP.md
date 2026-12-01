@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation & Reproducible Data Pipeline** - Clean, deterministic dataset ingestion (Cleveland Clinic, UCI Drug Review, offline EN/HI/OR sample) and stratified 80/20 splitting (completed 2026-12-01)
 - [x] **Phase 2: BioBERT Sentiment & Evaluation** - Fine-tuning, evaluation metrics/plots, and checkpoint inference for binary and 3-class BioBERT (completed 2026-12-01)
 - [x] **Phase 3: SHAP Token-Level Explainability** - Word-level SHAP attributions (`PartitionExplainer`) with subword merging and CPU `max_evals` tuning (completed 2026-12-01)
-- [ ] **Phase 4: Multi-Model Benchmark Comparison** - Side-by-side 3-class evaluation of BioBERT, Bio_ClinicalBERT, and RoBERTa-base with exported metrics and plots
+- [x] **Phase 4: Multi-Model Benchmark Comparison** - Side-by-side 3-class evaluation of BioBERT, Bio_ClinicalBERT, and RoBERTa-base with exported metrics and plots (completed 2026-12-01)
 - [ ] **Phase 5: Clinical Urgency & Multilingual Inference** - Independent Critical/Non-Critical urgency triage (negation/temporal guards, >128-token chunking) and EN/HI/OR Translate-then-Explain routing
 - [ ] **Phase 6: Interactive Clinical Dashboard** - Streamlit web app for real-time EN/HI/OR analysis, urgency alerts, SHAP highlights, sample explorer, and benchmark inspection
 
@@ -68,7 +68,7 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. Researcher can run a side-by-side benchmark of `BioBERT`, `Bio_ClinicalBERT`, and `RoBERTa-base` on the identical 3-class validation split with each model using its own native tokenizer
   2. Researcher obtains exported `benchmark_metrics.json`, overlaid ROC-AUC curves, and side-by-side confusion matrix plots comparing all three models
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
 - [x] 04-01-PLAN.md
 
 ### Phase 5: Clinical Urgency & Multilingual Inference
@@ -105,6 +105,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. Foundation & Reproducible Data Pipeline | 2/2 | Complete    | 2026-12-01 |
 | 2. BioBERT Sentiment & Evaluation | 2/2 | Complete    | 2026-12-01 |
 | 3. SHAP Token-Level Explainability | 1/1 | Complete    | 2026-12-01 |
-| 4. Multi-Model Benchmark Comparison | 1/1 | In Progress | - |
+| 4. Multi-Model Benchmark Comparison | 1/1 | Complete    | 2026-12-01 |
 | 5. Clinical Urgency & Multilingual Inference | 0/TBD | Not started | - |
 | 6. Interactive Clinical Dashboard | 0/TBD | Not started | - |
