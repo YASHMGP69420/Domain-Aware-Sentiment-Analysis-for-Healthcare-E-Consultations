@@ -1,0 +1,25 @@
+# Raw and processed datasets (gitkeep preserved)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Test, lint, and environment caches
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Model & experiment outputs
+artifacts/
+*.ckpt
+*.pt
