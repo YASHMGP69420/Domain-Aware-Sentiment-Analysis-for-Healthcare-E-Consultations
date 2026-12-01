@@ -19,6 +19,8 @@ dependencies = [
     "accelerate>=1.10,<2",
     "matplotlib>=3.10,<4",
     "seaborn>=0.13,<0.14",
+    "shap>=0.50,<1",
+    "scipy>=1.14,<2",
 ]
 
 [project.optional-dependencies]
