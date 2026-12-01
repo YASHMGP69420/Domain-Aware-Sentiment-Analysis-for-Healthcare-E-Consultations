@@ -30,10 +30,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. User can load and preprocess Cleveland Clinic (binary) and UCI Drug Review (3-class) datasets with HTML entities unescaped and duplicate records removed before splitting
   2. User can run the data pipeline offline on CPU using the built-in `sample_consultations.csv` containing English, Hindi, and Odia examples
   3. User receives deterministic stratified 80/20 train/validation splits (`seed=42`) alongside balanced class weights for imbalanced 3-class training
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 
 Plans:
-- [ ] 01-01-PLAN.md — Walking skeleton, offline EN/HI/OR sample tracer, config/preprocessing/splits, and Wave 0 tests
+- [x] 01-01-PLAN.md — Walking skeleton, offline EN/HI/OR sample tracer, config/preprocessing/splits, and Wave 0 tests
 - [ ] 01-02-PLAN.md — UCI Drug Review (24K/--full) and Cleveland Clinic loaders with pre-split dedup and loader tests
 
 ### Phase 2: BioBERT Sentiment & Evaluation
@@ -98,7 +98,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Reproducible Data Pipeline | 0/TBD | Not started | - |
+| 1. Foundation & Reproducible Data Pipeline | 1/2 | In Progress | - |
 | 2. BioBERT Sentiment & Evaluation | 0/TBD | Not started | - |
 | 3. SHAP Token-Level Explainability | 0/TBD | Not started | - |
 | 4. Multi-Model Benchmark Comparison | 0/TBD | Not started | - |

@@ -9,9 +9,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Data Pipeline
 
-- [ ] **DATA-01**: User can load and preprocess Cleveland Clinic (binary) and UCI Drug Review (3-class) datasets via HuggingFace/KaggleHub with HTML unescaping (`html.unescape`) and pre-split deduplication.
-- [ ] **DATA-02**: User can run the pipeline offline on CPU using a built-in `sample_consultations.csv` dataset with English, Hindi, and Odia examples.
-- [ ] **DATA-03**: Pipeline generates deterministic stratified 80/20 train/validation splits (`seed=42`) with class-weight computation for imbalanced 3-class training.
+- [x] **DATA-01**: User can load and preprocess Cleveland Clinic (binary) and UCI Drug Review (3-class) datasets via HuggingFace/KaggleHub with HTML unescaping (`html.unescape`) and pre-split deduplication.
+- [x] **DATA-02**: User can run the pipeline offline on CPU using a built-in `sample_consultations.csv` dataset with English, Hindi, and Odia examples.
+- [x] **DATA-03**: Pipeline generates deterministic stratified 80/20 train/validation splits (`seed=42`) with class-weight computation for imbalanced 3-class training.
 
 ### BioBERT Sentiment & Evaluation
 
@@ -76,9 +76,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DATA-01 | Phase 1 | Pending |
-| DATA-02 | Phase 1 | Pending |
-| DATA-03 | Phase 1 | Pending |
+| DATA-01 | Phase 1 | Complete |
+| DATA-02 | Phase 1 | Complete |
+| DATA-03 | Phase 1 | Complete |
 | SENT-01 | Phase 2 | Pending |
 | SENT-02 | Phase 2 | Pending |
 | SENT-03 | Phase 2 | Pending |
