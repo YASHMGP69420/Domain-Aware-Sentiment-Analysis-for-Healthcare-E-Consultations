@@ -21,8 +21,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Explainability (SHAP)
 
-- [ ] **XAI-01**: User can generate token-level SHAP attributions (`PartitionExplainer` via `pipeline(..., top_k=None)`) for any sentiment prediction.
-- [ ] **XAI-02**: SHAP explainer merges `##` WordPiece subwords into whole words and caps CPU `max_evals` for responsive local execution.
+- [x] **XAI-01**: User can generate token-level SHAP attributions (`PartitionExplainer` via `pipeline(..., top_k=None)`) for any sentiment prediction.
+- [x] **XAI-02**: SHAP explainer merges `##` WordPiece subwords into whole words and caps CPU `max_evals` for responsive local execution.
 
 ### Model Benchmark
 
@@ -82,8 +82,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SENT-01 | Phase 2 | Complete |
 | SENT-02 | Phase 2 | Complete |
 | SENT-03 | Phase 2 | Complete |
-| XAI-01 | Phase 3 | Pending |
-| XAI-02 | Phase 3 | Pending |
+| XAI-01 | Phase 3 | Complete |
+| XAI-02 | Phase 3 | Complete |
 | BENCH-01 | Phase 4 | Pending |
 | BENCH-02 | Phase 4 | Pending |
 | URG-01 | Phase 5 | Pending |

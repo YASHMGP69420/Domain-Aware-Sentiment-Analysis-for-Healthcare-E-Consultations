@@ -57,7 +57,8 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. User can generate token-level SHAP attributions (`PartitionExplainer` via `pipeline(..., top_k=None)`) for any predicted e-consultation
   2. User sees `##` WordPiece subwords merged into whole words in the explanation output, with CPU `max_evals` capped so local explanations complete responsively
-**Plans**: TBD
+**Plans**: 1/1 plans executed
+- [x] 03-01-PLAN.md
 
 ### Phase 4: Multi-Model Benchmark Comparison
 **Goal**: Researchers can benchmark BioBERT, Bio_ClinicalBERT, and RoBERTa-base side-by-side on the identical 3-class split and export comparative metrics and visualizations
@@ -102,7 +103,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. Foundation & Reproducible Data Pipeline | 2/2 | Complete    | 2026-12-01 |
 | 2. BioBERT Sentiment & Evaluation | 2/2 | Complete    | 2026-12-01 |
-| 3. SHAP Token-Level Explainability | 0/TBD | Not started | - |
+| 3. SHAP Token-Level Explainability | 1/1 | In Progress | - |
 | 4. Multi-Model Benchmark Comparison | 0/TBD | Not started | - |
 | 5. Clinical Urgency & Multilingual Inference | 0/TBD | Not started | - |
 | 6. Interactive Clinical Dashboard | 0/TBD | Not started | - |
