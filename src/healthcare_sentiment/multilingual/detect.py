@@ -52,11 +52,11 @@ class LanguageDetector:
         try:
             from lingua import Language, LanguageDetectorBuilder
 
-            self._lingua_detector = LanguageDetectorBuilder.from_languages(
-                Language.ENGLISH,
-                Language.HINDI,
-                Language.ODIA,
-            ).build()
+            langs = [Language.ENGLISH, Language.HINDI]
+            odia = getattr(Language, "ODIA", getattr(Language, "ORIYA", None))
+            if odia is not None:
+                langs.append(odia)
+            self._lingua_detector = LanguageDetectorBuilder.from_languages(*langs).build()
         except ImportError:
             self._lingua_detector = None
         return self._lingua_detector
