@@ -31,27 +31,44 @@ CUSTOM_CSS = """
 <style>
 html, body, [class*="css"] {
     font-family: Inter, system-ui, -apple-system, sans-serif;
-    background-color: #F8FAFC;
+    color: #0F172A;
 }
 .stApp {
     background-color: #F8FAFC;
+    color: #0F172A;
+}
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label, .stApp span {
+    color: #0F172A;
 }
 section[data-testid="stSidebar"] {
     background-color: #F1F5F9;
+    color: #0F172A;
+}
+.stTextArea textarea, .stTextInput input, .stSelectbox div[data-baseweb="select"] {
+    background-color: #FFFFFF;
+    color: #0F172A;
+    border-color: #CBD5E1;
 }
 .stButton > button[kind="primary"] {
     background-color: #0F766E;
     border-color: #0F766E;
-    color: #FFFFFF;
+    color: #FFFFFF !important;
     min-height: 44px;
     font-weight: 600;
 }
+.stButton > button[kind="primary"] p, .stButton > button[kind="primary"] span {
+    color: #FFFFFF !important;
+}
 .stButton > button[kind="secondary"] {
+    background-color: #FFFFFF;
+    color: #0F172A;
+    border-color: #CBD5E1;
     min-height: 44px;
 }
 button[data-baseweb="tab"] {
     min-height: 44px;
     font-weight: 600;
+    color: #334155;
 }
 button[data-baseweb="tab"][aria-selected="true"] {
     border-bottom: 3px solid #0F766E;
