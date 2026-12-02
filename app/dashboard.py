@@ -15,7 +15,9 @@ from healthcare_sentiment.models.predict import SentimentPredictor
 from healthcare_sentiment.pipeline import ClinicalInferencePipeline
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CHECKPOINT_DIR = PROJECT_ROOT / "artifacts" / "models" / "sample_biobert"
+_UCI_CKPT = PROJECT_ROOT / "artifacts" / "models" / "uci_drug_review_biobert"
+_SAMPLE_CKPT = PROJECT_ROOT / "artifacts" / "models" / "sample_biobert"
+DEFAULT_CHECKPOINT_DIR = _UCI_CKPT if _UCI_CKPT.exists() else _SAMPLE_CKPT
 SAMPLE_CSV_PATH = PROJECT_ROOT / "data" / "sample" / "sample_consultations.csv"
 BENCHMARK_JSON_PATH = PROJECT_ROOT / "reports" / "benchmark_metrics.json"
 ROC_PLOT_PATH = PROJECT_ROOT / "reports" / "overlaid_roc_auc.png"
@@ -29,11 +31,8 @@ LANGUAGE_LABELS = {
 
 CUSTOM_CSS = """
 <style>
-html, body, [class*="css"] {
-    font-family: Inter, system-ui, -apple-system, sans-serif;
-    color: #F8FAFC;
-}
 .stApp {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
     background-color: #0F172A;
     color: #F8FAFC;
 }
