@@ -36,6 +36,21 @@ _DEFAULT_LEXICON: list[tuple[str, str, float]] = [
     (r"\bsevere bleeding\b", "severe bleeding", 0.90),
 ]
 
+_CLAUSE_SPLIT_RE = re.compile(
+    r"[.,;!?]+|\b(?:but|however|although|yet)\b",
+    re.IGNORECASE,
+)
+
+_NEGATION_RE = re.compile(
+    r"\b(?:no|not|denies|denied|without|negative for|absent|ruled out|neither|nor)\b",
+    re.IGNORECASE,
+)
+
+_TEMPORAL_RE = re.compile(
+    r"\b(?:resolved|years ago|months ago|history of|past|previously|no longer)\b",
+    re.IGNORECASE,
+)
+
 
 @dataclass(frozen=True)
 class UrgencyResult:
@@ -46,6 +61,19 @@ class UrgencyResult:
     matched_flags: list[str]
     negated_flags: list[str]
     chunk_strategy: ChunkStrategy
+
+
+def _is_negated_or_historical(clause: str, match_start: int, match_end: int) -> bool:
+    """Check 6-token lookback for negation and +/-6-token window for temporal cues."""
+    prefix_tokens = clause[:match_start].split()
+    suffix_tokens = clause[match_end:].split()
+
+    lookback_text = " ".join(prefix_tokens[-6:])
+    if _NEGATION_RE.search(lookback_text):
+        return True
+
+    window_text = " ".join(prefix_tokens[-6:] + suffix_tokens[:6])
+    return bool(_TEMPORAL_RE.search(window_text))
 
 
 class UrgencyDetector:
@@ -70,19 +98,40 @@ class UrgencyDetector:
                 chunk_strategy="full",
             )
 
+        tokens = normalized.split()
+        if len(tokens) > 128:
+            chunk_strategy: ChunkStrategy = "head_tail"
+            chunks = [" ".join(tokens[:64]), " ".join(tokens[-64:])]
+        else:
+            chunk_strategy = "full"
+            chunks = [normalized]
+
         matched_flags: list[str] = []
+        negated_flags: list[str] = []
         max_weight = 0.0
         extra_weight = 0.0
 
-        for pattern, name, weight in self._patterns:
-            if pattern.search(normalized):
-                matched_flags.append(name)
-                if weight > max_weight:
-                    if max_weight > 0.0:
-                        extra_weight += 0.05
-                    max_weight = weight
-                else:
-                    extra_weight += 0.05
+        for chunk in chunks:
+            for clause in _CLAUSE_SPLIT_RE.split(chunk):
+                clause = clause.strip()
+                if not clause:
+                    continue
+                for pattern, name, weight in self._patterns:
+                    for match in pattern.finditer(clause):
+                        if _is_negated_or_historical(
+                            clause, match.start(), match.end()
+                        ):
+                            if name not in negated_flags:
+                                negated_flags.append(name)
+                        else:
+                            if name not in matched_flags:
+                                matched_flags.append(name)
+                                if weight > max_weight:
+                                    if max_weight > 0.0:
+                                        extra_weight += 0.05
+                                    max_weight = weight
+                                else:
+                                    extra_weight += 0.05
 
         score = min(1.0, max(0.0, max_weight + extra_weight)) if matched_flags else 0.0
         label: UrgencyLabel = "Critical" if score >= self.threshold else "Non-Critical"
@@ -91,8 +140,8 @@ class UrgencyDetector:
             label=label,
             score=round(score, 4),
             matched_flags=matched_flags,
-            negated_flags=[],
-            chunk_strategy="full",
+            negated_flags=negated_flags,
+            chunk_strategy=chunk_strategy,
         )
 
 

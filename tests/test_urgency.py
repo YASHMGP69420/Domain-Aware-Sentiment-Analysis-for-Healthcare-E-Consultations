@@ -29,3 +29,35 @@ def test_empty_and_whitespace_input() -> None:
         assert result.label == "Non-Critical"
         assert result.score == 0.0
         assert result.matched_flags == []
+
+
+def test_negation_prevents_false_critical() -> None:
+    text = "Patient denies chest pain or dyspnea today, mild dizziness only."
+    result = classify_urgency(text)
+    assert result.label == "Non-Critical"
+    assert "chest pain" in result.negated_flags
+    assert result.matched_flags == []
+
+
+def test_clause_scoped_negation_allows_active_red_flag() -> None:
+    text = "No fever today, but severe chest pain started an hour ago."
+    result = classify_urgency(text)
+    assert result.label == "Critical"
+    assert "chest pain" in result.matched_flags
+
+
+def test_temporal_resolved_cue_prevents_false_critical() -> None:
+    text = "Patient had chest pain 2 years ago, now completely resolved."
+    result = classify_urgency(text)
+    assert result.label == "Non-Critical"
+    assert "chest pain" in result.negated_flags
+
+
+def test_head_tail_chunking_over_128_tokens() -> None:
+    filler = " ".join(["routine follow up visit"] * 45)  # 135 tokens
+    text = f"{filler} sudden slurred speech and blurred vision."
+    result = classify_urgency(text)
+    assert result.chunk_strategy == "head_tail"
+    assert result.label == "Critical"
+    assert "slurred speech" in result.matched_flags
+    assert "blurred vision" in result.matched_flags
