@@ -346,8 +346,15 @@ def _render_sample_explorer() -> None:
     selected_label = st.selectbox(
         "Select a sample case to load into Live Analyzer", list(sample_options.keys())
     )
-    if st.button("Load Selected Sample into Live Analyzer", key="load_sample_btn"):
-        st.session_state["consultation_text"] = sample_options[selected_label]
+    def _load_sample_into_analyzer(sample_text: str) -> None:
+        st.session_state["consultation_text"] = sample_text
+
+    if st.button(
+        "Load Selected Sample into Live Analyzer",
+        key="load_sample_btn",
+        on_click=_load_sample_into_analyzer,
+        args=(sample_options[selected_label],),
+    ):
         st.success(
             "Loaded into Live Analyzer! Switch to the Live Analyzer tab and click "
             "Analyze Consultation."
