@@ -1,0 +1,43 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": "v1.1",
+  "phases": [
+    {
+      "number": "1",
+      "name": "Foundation & Reproducible Data Pipeline",
+      "status": "complete"
+    },
+    {
+      "number": "2",
+      "name": "BioBERT Sentiment & Evaluation",
+      "status": "complete"
+    },
+    {
+      "number": "3",
+      "name": "SHAP Token-Level Explainability",
+      "status": "complete"
+    },
+    {
+      "number": "4",
+      "name": "Multi-Model Benchmark Comparison",
+      "status": "complete"
+    },
+    {
+      "number": "5",
+      "name": "Clinical Urgency & Multilingual Inference",
+      "status": "complete"
+    },
+    {
+      "number": "6",
+      "name": "Interactive Clinical Dashboard",
+      "status": "complete"
+    }
+  ],
+  "next": {
+    "command": "/gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
+  },
+  "updated_at": "2026-12-02T15:46:40.047Z"
+}

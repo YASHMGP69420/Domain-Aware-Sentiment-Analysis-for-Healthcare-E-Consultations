@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 from typing import Any
 
 import shap
@@ -97,7 +98,7 @@ class SentimentExplainer:
             token_values,
             special_tokens=special_tokens,
         )
-        html = shap.plots.text(exp, display=False)
+        html_plot = shap.plots.text(exp, display=False)
 
         return {
             "text": text,
@@ -106,6 +107,166 @@ class SentimentExplainer:
             "confidence": pred["confidence"],
             "probabilities": pred["probabilities"],
             "word_attributions": word_attributions,
-            "html": html,
+            "html": html_plot,
             "max_evals_used": effective_max_evals,
         }
+
+
+def _is_meaningful_word(word: str) -> bool:
+    return any(ch.isalnum() for ch in word)
+
+
+def _meaningful_threshold(
+    word_attributions: list[dict[str, Any]],
+    min_abs_score: float,
+) -> float:
+    """Compute a noise-filtering threshold so near-zero/neutral tokens stay unhighlighted."""
+    scores = [
+        abs(float(item.get("score", 0.0)))
+        for item in word_attributions
+        if _is_meaningful_word(str(item.get("word", "")))
+    ]
+    if not scores:
+        return min_abs_score
+    return max(min_abs_score, 0.08 * max(scores))
+
+
+def _format_word_list(words: list[str]) -> str:
+    quoted = [f"'{w}'" for w in words]
+    if len(quoted) == 1:
+        return quoted[0]
+    if len(quoted) == 2:
+        return f"{quoted[0]} and {quoted[1]}"
+    return f"{', '.join(quoted[:-1])}, and {quoted[-1]}"
+
+
+def get_top_word_attributions(
+    word_attributions: list[dict[str, Any]],
+    max_words: int = 8,
+    min_abs_score: float = 0.01,
+) -> list[dict[str, Any]]:
+    """Filter out punctuation and near-zero noise, returning top contributing words."""
+    if max_words <= 0:
+        return []
+    threshold = _meaningful_threshold(word_attributions, min_abs_score)
+    filtered = [
+        {"word": str(item.get("word", "")), "score": float(item.get("score", 0.0))}
+        for item in word_attributions
+        if _is_meaningful_word(str(item.get("word", "")))
+        and abs(float(item.get("score", 0.0))) >= threshold
+    ]
+    filtered.sort(key=lambda item: abs(item["score"]), reverse=True)
+    return filtered[:max_words]
+
+
+def summarize_word_attributions(
+    word_attributions: list[dict[str, Any]],
+    label: str,
+    top_k: int = 3,
+    min_abs_score: float = 0.01,
+) -> str:
+    """Build a 1-line plain-English takeaway explaining why the text received its label."""
+    threshold = _meaningful_threshold(word_attributions, min_abs_score)
+    meaningful = [
+        {"word": str(item.get("word", "")), "score": float(item.get("score", 0.0))}
+        for item in word_attributions
+        if _is_meaningful_word(str(item.get("word", "")))
+        and abs(float(item.get("score", 0.0))) >= threshold
+    ]
+    if not meaningful:
+        return (
+            f"Why this was rated {label}: no single word dominated; "
+            "the prediction reflects the overall phrasing."
+        )
+
+    supporting = sorted(
+        (item for item in meaningful if item["score"] > 0),
+        key=lambda item: item["score"],
+        reverse=True,
+    )[:top_k]
+    opposing = sorted(
+        (item for item in meaningful if item["score"] < 0),
+        key=lambda item: abs(item["score"]),
+        reverse=True,
+    )[:2]
+
+    if supporting and opposing:
+        sup_text = _format_word_list([item["word"] for item in supporting])
+        opp_text = _format_word_list([item["word"] for item in opposing])
+        return f"Why this was rated {label}: driven by {sup_text} (partially offset by {opp_text})."
+    if supporting:
+        sup_text = _format_word_list([item["word"] for item in supporting])
+        return f"Why this was rated {label}: driven by {sup_text}."
+    opp_text = _format_word_list([item["word"] for item in opposing])
+    return (
+        f"Why this was rated {label}: overall phrasing leaned {label} "
+        f"despite {opp_text} pushing against it."
+    )
+
+
+def render_highlighted_words_html(
+    word_attributions: list[dict[str, Any]],
+    label: str,
+    min_abs_score: float = 0.01,
+) -> str:
+    """Render XSS-safe inline whole-word highlights with a concise Supports/Opposes legend."""
+    safe_label = html.escape(str(label), quote=True)
+    threshold = _meaningful_threshold(word_attributions, min_abs_score)
+    max_abs = max(
+        (
+            abs(float(item.get("score", 0.0)))
+            for item in word_attributions
+            if _is_meaningful_word(str(item.get("word", "")))
+        ),
+        default=0.0,
+    )
+
+    token_spans: list[str] = []
+    for item in word_attributions:
+        raw_word = str(item.get("word", ""))
+        score = float(item.get("score", 0.0))
+        safe_word = html.escape(raw_word, quote=True)
+        safe_title = html.escape(f"score: {score:+.3f}", quote=True)
+
+        if not _is_meaningful_word(raw_word) or abs(score) < threshold or max_abs <= 0.0:
+            token_spans.append(
+                f'<span class="shap-token-neutral" title="{safe_title}">{safe_word}</span>'
+            )
+            continue
+
+        intensity = min(1.0, abs(score) / max_abs)
+        alpha = 0.16 + 0.34 * intensity
+        if score > 0:
+            style = (
+                f"background-color: rgba(20, 184, 166, {alpha:.2f}); "
+                "border: 1px solid rgba(20, 184, 166, 0.55); "
+                "color: #CCFBF1; padding: 2px 6px; border-radius: 4px; "
+                "display: inline-block; margin: 2px 3px 2px 0; font-weight: 500;"
+            )
+        else:
+            style = (
+                f"background-color: rgba(239, 68, 68, {alpha:.2f}); "
+                "border: 1px solid rgba(239, 68, 68, 0.55); "
+                "color: #FEE2E2; padding: 2px 6px; border-radius: 4px; "
+                "display: inline-block; margin: 2px 3px 2px 0; font-weight: 500;"
+            )
+        token_spans.append(f'<span style="{style}" title="{safe_title}">{safe_word}</span>')
+
+    legend_html = (
+        '<div class="shap-legend">'
+        '<span class="shap-legend-item">'
+        '<span class="shap-legend-swatch" style="background-color: #14B8A6;"></span>'
+        f"Supports {safe_label}"
+        "</span>"
+        '<span class="shap-legend-item">'
+        '<span class="shap-legend-swatch" style="background-color: #EF4444;"></span>'
+        f"Opposes {safe_label}"
+        "</span>"
+        '<span class="shap-legend-item">'
+        '<span class="shap-legend-swatch" style="background-color: #475569;"></span>'
+        "Neutral / low impact"
+        "</span>"
+        "</div>"
+    )
+    tokens_html = " ".join(token_spans) if token_spans else "<span>No tokens available.</span>"
+    return f'<div class="shap-highlight-box">{legend_html}<div class="shap-tokens">{tokens_html}</div></div>'

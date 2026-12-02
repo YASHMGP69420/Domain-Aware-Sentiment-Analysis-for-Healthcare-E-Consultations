@@ -1,0 +1,119 @@
+{
+  "dataset": "uci_drug_review",
+  "models": {
+    "biobert": {
+      "model_id": "dmis-lab/biobert-base-cased-v1.1",
+      "display_name": "BioBERT",
+      "checkpoint_dir": "artifacts\\models\\uci_drug_review_biobert",
+      "accuracy": 0.77,
+      "precision_macro": 0.6248555848981545,
+      "recall_macro": 0.6506925517784569,
+      "macro_f1": 0.632021721529831,
+      "weighted_f1": 0.785218204304601,
+      "roc_auc_macro": 0.871936223179174,
+      "per_class_roc_auc": {
+        "Negative": 0.9262775012990632,
+        "Neutral": 0.7720917317304238,
+        "Positive": 0.9174394365080352
+      },
+      "confusion_matrix": [
+        [
+          882,
+          196,
+          111
+        ],
+        [
+          123,
+          161,
+          143
+        ],
+        [
+          216,
+          315,
+          2653
+        ]
+      ],
+      "label_names": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ]
+    },
+    "bio_clinicalbert": {
+      "model_id": "emilyalsentzer/Bio_ClinicalBERT",
+      "display_name": "Bio_ClinicalBERT",
+      "checkpoint_dir": "artifacts\\models\\uci_drug_review_bio_clinicalbert",
+      "accuracy": 0.7564583333333333,
+      "precision_macro": 0.6149808296107302,
+      "recall_macro": 0.6426314115127604,
+      "macro_f1": 0.6215046803793345,
+      "weighted_f1": 0.7742651999443396,
+      "roc_auc_macro": 0.866555582297341,
+      "per_class_roc_auc": {
+        "Negative": 0.9221387830242096,
+        "Neutral": 0.766488099477794,
+        "Positive": 0.9110398643900195
+      },
+      "confusion_matrix": [
+        [
+          871,
+          195,
+          123
+        ],
+        [
+          129,
+          162,
+          136
+        ],
+        [
+          229,
+          357,
+          2598
+        ]
+      ],
+      "label_names": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ]
+    },
+    "roberta_base": {
+      "model_id": "FacebookAI/roberta-base",
+      "display_name": "RoBERTa-base",
+      "checkpoint_dir": "artifacts\\models\\uci_drug_review_roberta_base",
+      "accuracy": 0.791875,
+      "precision_macro": 0.6503961122244917,
+      "recall_macro": 0.6816610849780939,
+      "macro_f1": 0.658730842660589,
+      "weighted_f1": 0.8085897428533079,
+      "roc_auc_macro": 0.8970001029924143,
+      "per_class_roc_auc": {
+        "Negative": 0.9465696699576264,
+        "Neutral": 0.8065077324073473,
+        "Positive": 0.9379229066122693
+      },
+      "confusion_matrix": [
+        [
+          938,
+          182,
+          69
+        ],
+        [
+          133,
+          176,
+          118
+        ],
+        [
+          156,
+          341,
+          2687
+        ]
+      ],
+      "label_names": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ]
+    }
+  }
+}
