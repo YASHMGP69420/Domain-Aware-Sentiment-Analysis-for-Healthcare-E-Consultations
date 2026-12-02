@@ -75,7 +75,11 @@ def test_live_analyzer_with_mocked_pipeline_and_explainer(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Live Analyzer displays sentiment, urgency alert, and multilingual translation."""
-    monkeypatch.setattr(dashboard_module, "load_pipeline", lambda _ckpt=None, use_nllb=False: _FakePipeline())
+    monkeypatch.setattr(
+        dashboard_module,
+        "load_pipeline",
+        lambda _ckpt=None, use_nllb=False: _FakePipeline(),
+    )
     monkeypatch.setattr(dashboard_module, "load_explainer", lambda _ckpt=None: _FakeExplainer())
 
     at = AppTest.from_file(DASHBOARD_PATH, default_timeout=15)
