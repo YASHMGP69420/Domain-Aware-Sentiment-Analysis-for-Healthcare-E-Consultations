@@ -18,6 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Multi-Model Benchmark Comparison** - Side-by-side 3-class evaluation of BioBERT, Bio_ClinicalBERT, and RoBERTa-base with exported metrics and plots (completed 2026-12-01)
 - [x] **Phase 5: Clinical Urgency & Multilingual Inference** - Independent Critical/Non-Critical urgency triage (negation/temporal guards, >128-token chunking) and EN/HI/OR Translate-then-Explain routing (completed 2026-12-02)
 - [x] **Phase 6: Interactive Clinical Dashboard** - Streamlit web app for real-time EN/HI/OR analysis, urgency alerts, SHAP highlights, sample explorer, and benchmark inspection (completed 2026-12-02)
+- [ ] **Phase 7: Conversational Symptom Confirmation & Guided Intake**
 
 ## Phase Details
 
@@ -110,3 +111,13 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 4. Multi-Model Benchmark Comparison | 1/1 | Complete    | 2026-12-01 |
 | 5. Clinical Urgency & Multilingual Inference | 2/2 | Complete    | 2026-12-02 |
 | 6. Interactive Clinical Dashboard | 1/1 | Complete    | 2026-12-02 |
+
+### Phase 7: Conversational Symptom Confirmation & Guided Intake
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 6
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 7 to break down)
