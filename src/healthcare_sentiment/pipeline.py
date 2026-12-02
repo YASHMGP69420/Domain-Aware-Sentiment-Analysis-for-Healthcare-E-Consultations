@@ -24,6 +24,29 @@ class ClinicalInferenceResult:
     urgency: UrgencyResult
 
 
+def _calibrate_symptom_sentiment(
+    sentiment: dict[str, Any], urgency: UrgencyResult
+) -> dict[str, Any]:
+    """Calibrate Neutral sentiment to Negative when active clinical symptom cues are present."""
+    if not sentiment:
+        return {}
+
+    result = dict(sentiment)
+    raw_label = str(result.get("label", ""))
+    if urgency.matched_flags and raw_label == "Neutral":
+        result["label"] = "Negative"
+        result["raw_label"] = raw_label
+        result["calibrated"] = True
+        result["calibration_reason"] = (
+            "Adjusted from Neutral to Negative because active clinical symptom cues "
+            f"were detected ({', '.join(urgency.matched_flags)})."
+        )
+    else:
+        result["raw_label"] = raw_label
+        result["calibrated"] = False
+    return result
+
+
 class ClinicalInferencePipeline:
     """End-to-end pipeline: LanguageDetector -> ClinicalTranslator -> Sentiment + Urgency."""
 
@@ -57,6 +80,7 @@ class ClinicalInferencePipeline:
             if self.sentiment_predictor is not None
             else {}
         )
+        sentiment = _calibrate_symptom_sentiment(sentiment, urgency)
         return ClinicalInferenceResult(
             original_text=translation.original_text,
             translated_text=translation.translated_text,
