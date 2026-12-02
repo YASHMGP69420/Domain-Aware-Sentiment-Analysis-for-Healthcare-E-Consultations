@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import io
+import struct
+import wave
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -10,6 +13,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 import app.dashboard as dashboard_module
+from healthcare_sentiment.multilingual.speech import TranscriptionResult
 
 DASHBOARD_PATH = str(Path(__file__).resolve().parents[1] / "app" / "dashboard.py")
 
@@ -268,3 +272,82 @@ def test_dashboard_language_selector_switches_to_odia() -> None:
     assert "ତୁରନ୍ତ ଧ୍ୟାନ ଆବଶ୍ୟକ (ଗୁରୁତର ଟ୍ରାଇଏଜ୍)" in markdown_text
     assert "ଏହାକୁ ନକାରାତ୍ମକ କାହିଁକି ମୂଲ୍ୟାଙ୍କନ କରାଗଲା:" in markdown_text
     assert "ନକାରାତ୍ମକ କୁ ସମର୍ଥନ କରେ" in markdown_text
+
+
+def _make_synthetic_wav_bytes(duration_sec: float = 0.25, sample_rate: int = 16000) -> bytes:
+    buf = io.BytesIO()
+    n_frames = int(duration_sec * sample_rate)
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(struct.pack("<" + "h" * n_frames, *([0] * n_frames)))
+    return buf.getvalue()
+
+
+def test_voice_recorder_populates_consultation_text_and_preserves_manual_edits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Voice upload populates consultation_text once and SHA-256 guard preserves manual edits."""
+    calls: list[tuple[int, str]] = []
+
+    def _fake_transcribe(
+        wav_bytes: bytes, language: str = "en", **_kwargs: object
+    ) -> TranscriptionResult:
+        calls.append((len(wav_bytes), language))
+        return TranscriptionResult(
+            text="Severe chest pain",
+            language=language,  # type: ignore[arg-type]
+            backend="google",
+            status="ok",
+        )
+
+    monkeypatch.setattr(
+        "healthcare_sentiment.multilingual.speech.transcribe_audio",
+        _fake_transcribe,
+    )
+
+    wav_bytes = _make_synthetic_wav_bytes()
+    at = AppTest.from_file(DASHBOARD_PATH, default_timeout=15).run()
+    at.audio_input(key="live_voice_audio").upload("recording.wav", wav_bytes).run()
+
+    assert not at.exception
+    assert at.session_state["consultation_text"] == "Severe chest pain"
+    assert len(calls) == 1
+
+    at.text_area[0].set_value("Edited symptom text").run()
+    assert not at.exception
+    assert at.session_state["consultation_text"] == "Edited symptom text"
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("status", "expected_substring"),
+    [
+        ("offline_unavailable", "faster-whisper"),
+        ("unintelligible", "Could not understand"),
+    ],
+)
+def test_voice_recorder_handles_offline_and_unintelligible_gracefully(
+    monkeypatch: pytest.MonkeyPatch,
+    status: str,
+    expected_substring: str,
+) -> None:
+    """Voice recorder displays localized warnings for offline or unintelligible audio."""
+    monkeypatch.setattr(
+        "healthcare_sentiment.multilingual.speech.transcribe_audio",
+        lambda _wav, language="en", **_kw: TranscriptionResult(
+            text="",
+            language=language,  # type: ignore[arg-type]
+            backend="none",
+            status=status,  # type: ignore[arg-type]
+        ),
+    )
+
+    at = AppTest.from_file(DASHBOARD_PATH, default_timeout=15).run()
+    at.audio_input(key="live_voice_audio").upload(
+        "recording.wav", _make_synthetic_wav_bytes()
+    ).run()
+
+    assert not at.exception
+    assert any(expected_substring in w.value for w in at.warning)
