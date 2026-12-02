@@ -164,7 +164,7 @@ def _clear_analysis_state() -> None:
     st.session_state["confirm_clear"] = False
 
 
-def _render_live_analyzer(checkpoint_path: str | None) -> None:
+def _render_live_analyzer(checkpoint_path: str | None, use_nllb: bool = False) -> None:
     st.subheader("Live Consultation Analyzer")
     st.text_area(
         "Patient E-Consultation Text (English, Hindi, or Odia)",
@@ -423,7 +423,7 @@ def main() -> None:
     )
 
     with tab_live:
-        _render_live_analyzer(checkpoint_input)
+        _render_live_analyzer(checkpoint_input, use_nllb=use_nllb)
     with tab_samples:
         _render_sample_explorer()
     with tab_benchmarks:
