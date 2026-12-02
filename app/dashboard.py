@@ -15,7 +15,7 @@ from healthcare_sentiment.models.predict import SentimentPredictor
 from healthcare_sentiment.pipeline import ClinicalInferencePipeline
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CHECKPOINT_DIR = PROJECT_ROOT / "checkpoints" / "biobert"
+DEFAULT_CHECKPOINT_DIR = PROJECT_ROOT / "artifacts" / "models" / "sample_biobert"
 SAMPLE_CSV_PATH = PROJECT_ROOT / "data" / "sample" / "sample_consultations.csv"
 BENCHMARK_JSON_PATH = PROJECT_ROOT / "reports" / "benchmark_metrics.json"
 ROC_PLOT_PATH = PROJECT_ROOT / "reports" / "overlaid_roc_auc.png"
@@ -174,10 +174,10 @@ def _render_live_analyzer(checkpoint_path: str | None) -> None:
     col_analyze, col_clear = st.columns([2, 1])
     with col_analyze:
         analyze_clicked = st.button(
-            "Analyze Consultation", type="primary", use_container_width=True
+            "Analyze Consultation", type="primary", width="stretch"
         )
     with col_clear:
-        if st.button("Clear Results", type="secondary", use_container_width=True):
+        if st.button("Clear Results", type="secondary", width="stretch"):
             st.session_state["confirm_clear"] = True
 
     if st.session_state.get("confirm_clear", False):
@@ -333,7 +333,7 @@ def _render_sample_explorer() -> None:
 
     st.dataframe(
         filtered[["id", "language", "sentiment_label", "urgency_label", "condition", "text"]],
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -370,17 +370,17 @@ def _render_model_benchmarks() -> None:
             if isinstance(metrics, dict):
                 rows.append({"Model": model_name, **metrics})
         if rows:
-            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
     c1, c2 = st.columns(2)
     with c1:
         if ROC_PLOT_PATH.exists():
             st.image(
-                str(ROC_PLOT_PATH), caption="Overlaid ROC-AUC Curves", use_container_width=True
+                str(ROC_PLOT_PATH), caption="Overlaid ROC-AUC Curves", width="stretch"
             )
     with c2:
         if CM_PLOT_PATH.exists():
-            st.image(str(CM_PLOT_PATH), caption="Confusion Matrices", use_container_width=True)
+            st.image(str(CM_PLOT_PATH), caption="Confusion Matrices", width="stretch")
 
 
 def main() -> None:
