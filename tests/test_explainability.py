@@ -98,6 +98,38 @@ def test_merge_wordpiece_attributions_sums_subwords_and_filters_specials() -> No
     assert merged[1]["score"] == pytest.approx(0.5, abs=1e-6)
 
 
+def test_merge_wordpiece_attributions_merges_decoded_subwords_without_hashes() -> None:
+    tokens = ["is ", "v", "agi", "chy ", "it"]
+    values = [0.1, 0.2, 0.3, 0.4, 0.5]
+
+    merged = merge_wordpiece_attributions(tokens, values)
+
+    assert len(merged) == 3
+    assert merged[0]["word"] == "is"
+    assert merged[0]["score"] == pytest.approx(0.1, abs=1e-6)
+    assert merged[1]["word"] == "vagichy"
+    assert merged[1]["score"] == pytest.approx(0.9, abs=1e-6)
+    assert merged[2]["word"] == "it"
+    assert merged[2]["score"] == pytest.approx(0.5, abs=1e-6)
+
+
+def test_merge_wordpiece_attributions_handles_mixed_spaces_and_specials() -> None:
+    tokens = ["[CLS]", " met", "form", "##in", "   ", "helped ", "[SEP]"]
+    values = [0.0, 0.2, 0.3, -0.1, 0.9, 0.5, 0.0]
+
+    merged = merge_wordpiece_attributions(
+        tokens,
+        values,
+        special_tokens={"[CLS]", "[SEP]"},
+    )
+
+    assert len(merged) == 2
+    assert merged[0]["word"] == "metformin"
+    assert merged[0]["score"] == pytest.approx(0.4, abs=1e-6)
+    assert merged[1]["word"] == "helped"
+    assert merged[1]["score"] == pytest.approx(0.5, abs=1e-6)
+
+
 def test_cpu_max_evals_capping(dummy_wordpiece_checkpoint: Path) -> None:
     predictor = SentimentPredictor(dummy_wordpiece_checkpoint, device="cpu")
     explainer = SentimentExplainer(predictor, default_cpu_max_evals=150)

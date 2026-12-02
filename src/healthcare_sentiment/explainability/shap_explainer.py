@@ -18,19 +18,38 @@ def merge_wordpiece_attributions(
     values: list[float],
     special_tokens: set[str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Merge WordPiece `##` subword tokens into whole words by summing additive SHAP values."""
+    """Merge WordPiece `##` and `shap.maskers.Text` decoded subwords into whole words."""
     ignored = DEFAULT_SPECIAL_TOKENS if special_tokens is None else special_tokens
     merged: list[dict[str, Any]] = []
+    has_whitespace_boundaries = any(
+        str(t).strip() and str(t)[-1].isspace()
+        for t in tokens
+        if str(t) not in ignored
+    )
+    prev_had_trailing_space = True
 
     for token, val in zip(tokens, values):
         tok_str = str(token)
         if tok_str in ignored or not tok_str.strip():
+            if merged and tok_str not in ignored:
+                prev_had_trailing_space = True
             continue
-        if tok_str.startswith("##") and merged:
-            merged[-1]["word"] += tok_str[2:]
+
+        has_trailing_space = tok_str[-1].isspace()
+        clean = tok_str.strip()
+        is_wordpiece_cont = clean.startswith("##")
+        piece = clean[2:] if is_wordpiece_cont else clean
+
+        if merged and (
+            is_wordpiece_cont
+            or (has_whitespace_boundaries and not prev_had_trailing_space)
+        ):
+            merged[-1]["word"] += piece
             merged[-1]["score"] += float(val)
         else:
-            merged.append({"word": tok_str, "score": float(val)})
+            merged.append({"word": piece, "score": float(val)})
+
+        prev_had_trailing_space = has_trailing_space
 
     return merged
 
