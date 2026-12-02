@@ -11,3 +11,4 @@ matplotlib>=3.10,<4
 seaborn>=0.13,<0.14
 shap>=0.50,<1
 scipy>=1.14,<2
+streamlit>=1.60,<2

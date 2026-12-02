@@ -1,0 +1,380 @@
+"""Interactive Streamlit clinical dashboard for healthcare e-consultation analysis."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+import streamlit as st
+import streamlit.components.v1 as components
+
+from healthcare_sentiment.explainability.shap_explainer import SentimentExplainer
+from healthcare_sentiment.models.predict import SentimentPredictor
+from healthcare_sentiment.pipeline import ClinicalInferencePipeline
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CHECKPOINT_DIR = PROJECT_ROOT / "checkpoints" / "biobert"
+SAMPLE_CSV_PATH = PROJECT_ROOT / "data" / "sample" / "sample_consultations.csv"
+BENCHMARK_JSON_PATH = PROJECT_ROOT / "reports" / "benchmark_metrics.json"
+ROC_PLOT_PATH = PROJECT_ROOT / "reports" / "overlaid_roc_auc.png"
+CM_PLOT_PATH = PROJECT_ROOT / "reports" / "confusion_matrices.png"
+
+LANGUAGE_LABELS = {
+    "en": "English (en)",
+    "hi": "Hindi (hi)",
+    "or": "Odia (or)",
+}
+
+CUSTOM_CSS = """
+<style>
+html, body, [class*="css"] {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background-color: #F8FAFC;
+}
+.stApp {
+    background-color: #F8FAFC;
+}
+section[data-testid="stSidebar"] {
+    background-color: #F1F5F9;
+}
+.stButton > button[kind="primary"] {
+    background-color: #0F766E;
+    border-color: #0F766E;
+    color: #FFFFFF;
+    min-height: 44px;
+    font-weight: 600;
+}
+.stButton > button[kind="secondary"] {
+    min-height: 44px;
+}
+button[data-baseweb="tab"] {
+    min-height: 44px;
+    font-weight: 600;
+}
+button[data-baseweb="tab"][aria-selected="true"] {
+    border-bottom: 3px solid #0F766E;
+    color: #0F766E;
+}
+.urgency-critical {
+    background-color: #FEF2F2;
+    border-left: 6px solid #DC2626;
+    padding: 16px;
+    border-radius: 6px;
+    color: #991B1B;
+    margin-bottom: 16px;
+}
+.urgency-normal {
+    background-color: #F0FDF4;
+    border-left: 6px solid #0F766E;
+    padding: 16px;
+    border-radius: 6px;
+    color: #115E59;
+    margin-bottom: 16px;
+}
+.empty-state-card {
+    background-color: #F1F5F9;
+    padding: 24px;
+    border-radius: 8px;
+    margin-top: 16px;
+}
+</style>
+"""
+
+
+def _resolve_checkpoint_dir(checkpoint_dir: str | Path | None) -> Path | None:
+    if checkpoint_dir is None:
+        return None
+    path = Path(checkpoint_dir)
+    return path if path.exists() else None
+
+
+@st.cache_resource
+def load_pipeline(checkpoint_dir: str | None = None) -> ClinicalInferencePipeline:
+    """Load the clinical inference pipeline, falling back gracefully if no checkpoint exists."""
+    resolved = _resolve_checkpoint_dir(checkpoint_dir)
+    return ClinicalInferencePipeline(checkpoint_dir=resolved)
+
+
+@st.cache_resource
+def load_explainer(checkpoint_dir: str | None = None) -> SentimentExplainer | None:
+    """Load the SHAP explainer when a fine-tuned checkpoint is available."""
+    resolved = _resolve_checkpoint_dir(checkpoint_dir)
+    if resolved is None:
+        return None
+    predictor = SentimentPredictor(checkpoint_dir=resolved)
+    return SentimentExplainer(predictor=predictor)
+
+
+@st.cache_data
+def load_samples(csv_path: str | None = None) -> pd.DataFrame:
+    """Load the pre-packaged EN/HI/OR sample e-consultations."""
+    path = Path(csv_path) if csv_path else SAMPLE_CSV_PATH
+    if not path.exists():
+        return pd.DataFrame(
+            columns=["id", "text", "language", "sentiment_label", "urgency_label", "condition", "notes"]
+        )
+    return pd.read_csv(path, encoding="utf-8")
+
+
+@st.cache_data
+def load_benchmarks(json_path: str | None = None) -> dict[str, Any] | None:
+    """Load pre-computed 3-model benchmark metrics if available."""
+    path = Path(json_path) if json_path else BENCHMARK_JSON_PATH
+    if not path.exists():
+        return None
+    with path.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def _clear_analysis_state() -> None:
+    st.session_state["consultation_text"] = ""
+    st.session_state.pop("last_analysis", None)
+    st.session_state.pop("last_shap", None)
+    st.session_state["confirm_clear"] = False
+
+
+def _render_live_analyzer(checkpoint_path: str | None) -> None:
+    st.subheader("Live Consultation Analyzer")
+    st.text_area(
+        "Patient E-Consultation Text (English, Hindi, or Odia)",
+        key="consultation_text",
+        height=140,
+        placeholder="Paste an English, Hindi, or Odia e-consultation...",
+    )
+
+    col_analyze, col_clear = st.columns([2, 1])
+    with col_analyze:
+        analyze_clicked = st.button("Analyze Consultation", type="primary", use_container_width=True)
+    with col_clear:
+        if st.button("Clear Results", type="secondary", use_container_width=True):
+            st.session_state["confirm_clear"] = True
+
+    if st.session_state.get("confirm_clear", False):
+        st.warning("Clear Results: Clear the current consultation text and analysis output?")
+        c1, c2 = st.columns(2)
+        with c1:
+            if st.button("Confirm Clear", key="confirm_clear_yes"):
+                _clear_analysis_state()
+                st.rerun()
+        with c2:
+            if st.button("Cancel", key="confirm_clear_no"):
+                st.session_state["confirm_clear"] = False
+                st.rerun()
+
+    if analyze_clicked:
+        text = st.session_state.get("consultation_text", "").strip()
+        if not text:
+            st.warning("Please enter an e-consultation text before running analysis.")
+        else:
+            try:
+                with st.spinner("Analyzing sentiment, urgency, and SHAP attributions..."):
+                    pipeline = load_pipeline(checkpoint_path)
+                    result = pipeline.analyze(text)
+                    explainer = load_explainer(checkpoint_path)
+                    shap_result = explainer.explain(result.translated_text) if explainer else None
+                st.session_state["last_analysis"] = result
+                st.session_state["last_shap"] = shap_result
+            except Exception:
+                st.error(
+                    "Unable to run analysis: verify that a model checkpoint or offline fallback "
+                    "is available and try again."
+                )
+
+    result = st.session_state.get("last_analysis")
+    shap_result = st.session_state.get("last_shap")
+
+    if result is None:
+        st.markdown(
+            """
+            <div class="empty-state-card">
+                <h3>No consultation analyzed yet</h3>
+                <p>Paste an English, Hindi, or Odia e-consultation above or select a sample case,
+                then click Analyze Consultation.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        return
+
+    # Language & Translation
+    lang_label = LANGUAGE_LABELS.get(result.source_language, result.source_language)
+    st.caption(f"Detected Language: **{lang_label}** | Translation Backend: `{result.translation_backend}`")
+    if result.source_language != "en":
+        orig_col, trans_col = st.columns(2)
+        with orig_col:
+            st.markdown("**Original Text**")
+            st.info(result.original_text)
+        with trans_col:
+            st.markdown("**English Translation**")
+            st.info(result.translated_text)
+
+    # Urgency Banner
+    urgency = result.urgency
+    if urgency.is_critical:
+        st.markdown(
+            f"""
+            <div class="urgency-critical">
+                <strong>CRITICAL URGENCY ALERT</strong> — Label: {urgency.label}
+                (Score: {urgency.score:.2f})<br/>
+                Matched Red Flags: {', '.join(urgency.matched_red_flags) or 'None'}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            f"""
+            <div class="urgency-normal">
+                <strong>Non-Critical Triage</strong> — Label: {urgency.label}
+                (Score: {urgency.score:.2f})
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    # Sentiment & Confidence
+    sentiment = result.sentiment or {}
+    if sentiment:
+        st.markdown(f"### Predicted Sentiment: **{sentiment.get('label', 'Unknown')}**")
+        probs = sentiment.get("probabilities", {})
+        for label_name, prob in probs.items():
+            st.write(f"{label_name}: {prob:.1%}")
+            st.progress(min(max(float(prob), 0.0), 1.0))
+    else:
+        st.info(
+            "No fine-tuned BioBERT checkpoint found on disk; urgency triage and multilingual "
+            "translation completed using offline clinical rules."
+        )
+
+    # SHAP Explainability
+    st.markdown("### Token-Level SHAP Explanation")
+    if shap_result and shap_result.get("html"):
+        components.html(shap_result["html"], height=300, scrolling=True)
+    else:
+        st.info(
+            "SHAP token-level highlights require a fine-tuned BioBERT checkpoint "
+            f"at `{DEFAULT_CHECKPOINT_DIR}`."
+        )
+
+
+def _render_sample_explorer() -> None:
+    st.subheader("Sample E-Consultation Explorer")
+    df = load_samples()
+    if df.empty:
+        st.info("No sample consultations found at `data/sample/sample_consultations.csv`.")
+        return
+
+    f1, f2, f3, f4 = st.columns(4)
+    with f1:
+        lang_filter = st.selectbox("Language", ["All"] + sorted(df["language"].dropna().unique().tolist()))
+    with f2:
+        sent_filter = st.selectbox(
+            "Sentiment", ["All"] + sorted(df["sentiment_label"].dropna().unique().tolist())
+        )
+    with f3:
+        urg_filter = st.selectbox(
+            "Urgency", ["All"] + sorted(df["urgency_label"].dropna().unique().tolist())
+        )
+    with f4:
+        search_query = st.text_input("Search text", "")
+
+    filtered = df.copy()
+    if lang_filter != "All":
+        filtered = filtered[filtered["language"] == lang_filter]
+    if sent_filter != "All":
+        filtered = filtered[filtered["sentiment_label"] == sent_filter]
+    if urg_filter != "All":
+        filtered = filtered[filtered["urgency_label"] == urg_filter]
+    if search_query.strip():
+        filtered = filtered[filtered["text"].str.contains(search_query.strip(), case=False, na=False)]
+
+    if filtered.empty:
+        st.warning("No sample consultations match the current filters. Reset filters to view cases.")
+        return
+
+    st.dataframe(
+        filtered[["id", "language", "sentiment_label", "urgency_label", "condition", "text"]],
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    sample_options = {
+        f"#{row['id']} [{row['language']}] {row['condition']} — {row['text'][:60]}...": row["text"]
+        for _, row in filtered.iterrows()
+    }
+    selected_label = st.selectbox("Select a sample case to load into Live Analyzer", list(sample_options.keys()))
+    if st.button("Load Selected Sample into Live Analyzer", key="load_sample_btn"):
+        st.session_state["consultation_text"] = sample_options[selected_label]
+        st.success("Loaded into Live Analyzer! Switch to the Live Analyzer tab and click Analyze Consultation.")
+
+
+def _render_model_benchmarks() -> None:
+    st.subheader("3-Model Benchmark Comparison")
+    benchmarks = load_benchmarks()
+    if benchmarks is None:
+        st.info(
+            "Benchmark metrics (`reports/benchmark_metrics.json`) have not been generated yet. "
+            "Run `python scripts/run_benchmark.py` to compute BioBERT, Bio_ClinicalBERT, and "
+            "RoBERTa-base metrics and plots."
+        )
+        return
+
+    models = benchmarks.get("models", benchmarks)
+    if isinstance(models, dict):
+        rows = []
+        for model_name, metrics in models.items():
+            if isinstance(metrics, dict):
+                rows.append({"Model": model_name, **metrics})
+        if rows:
+            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+
+    c1, c2 = st.columns(2)
+    with c1:
+        if ROC_PLOT_PATH.exists():
+            st.image(str(ROC_PLOT_PATH), caption="Overlaid ROC-AUC Curves", use_container_width=True)
+    with c2:
+        if CM_PLOT_PATH.exists():
+            st.image(str(CM_PLOT_PATH), caption="Confusion Matrices", use_container_width=True)
+
+
+def main() -> None:
+    st.set_page_config(
+        page_title="Clinical Sentiment & Urgency Dashboard",
+        page_icon="🏥",
+        layout="wide",
+    )
+    st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+
+    if "consultation_text" not in st.session_state:
+        st.session_state["consultation_text"] = ""
+
+    with st.sidebar:
+        st.title("Clinical Workspace")
+        checkpoint_input = st.text_input(
+            "Model Checkpoint Directory",
+            value=str(DEFAULT_CHECKPOINT_DIR),
+            help="Path to fine-tuned BioBERT checkpoint. Falls back to offline rules if missing.",
+        )
+        resolved = _resolve_checkpoint_dir(checkpoint_input)
+        if resolved is not None:
+            st.success("Checkpoint detected")
+        else:
+            st.info("Offline rule-based fallback active (no checkpoint on disk)")
+
+    st.title("Healthcare E-Consultation Sentiment & Urgency")
+    tab_live, tab_samples, tab_benchmarks = st.tabs(
+        ["Live Analyzer", "Sample Explorer", "Model Benchmarks"]
+    )
+
+    with tab_live:
+        _render_live_analyzer(checkpoint_input)
+    with tab_samples:
+        _render_sample_explorer()
+    with tab_benchmarks:
+        _render_model_benchmarks()
+
+
+if __name__ == "__main__":
+    main()
