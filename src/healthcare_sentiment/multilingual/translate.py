@@ -118,9 +118,17 @@ class ClinicalTranslator:
         return str(output[0]["translation_text"]).strip()
 
     def _translate_deep_translator(self, text: str, source_language: LanguageCode) -> str:
-        from deep_translator import GoogleTranslator
+        from deep_translator import GoogleTranslator, MyMemoryTranslator
 
-        translated = GoogleTranslator(source=source_language, target="en").translate(text)
+        try:
+            translated = GoogleTranslator(source=source_language, target="en").translate(text)
+            if translated:
+                return str(translated).strip()
+        except Exception:
+            pass
+
+        mm_source = {"hi": "hi-IN", "or": "or-IN"}.get(source_language, source_language)
+        translated = MyMemoryTranslator(source=mm_source, target="en").translate(text)
         if not translated:
             raise ValueError("Empty translation returned by deep-translator")
         return str(translated).strip()
