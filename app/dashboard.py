@@ -410,7 +410,7 @@ def main() -> None:
             st.info("Offline rule-based fallback active (no checkpoint on disk)")
         use_nllb = st.checkbox(
             "Offline NLLB-200 Translation (600M)",
-            value=False,
+            value=True,
             help=(
                 "Uses facebook/nllb-200-distilled-600M offline for full Hindi/Odia "
                 "translation without rate limits."
