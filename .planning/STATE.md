@@ -97,6 +97,12 @@ None yet.
 |----------|------|--------|-------------|-----------|
 | *(none)* | | | | |
 
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261202-uur | Make token-level SHAP explanation simple to view and understand | 2026-12-02 | 7867faf | [261202-uur-make-the-token-level-shap-explanantion-s](.planning/quick/261202-uur-make-the-token-level-shap-explanantion-s/) |
+
 ## Session Continuity
 
 Last session: 2026-12-02T09:03:27.907Z
