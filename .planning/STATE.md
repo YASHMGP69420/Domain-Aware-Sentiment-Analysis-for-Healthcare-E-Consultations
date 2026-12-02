@@ -104,6 +104,7 @@ None yet.
 | 261202-uur | Make token-level SHAP explanation simple to view and understand | 2026-12-02 | 7867faf | [261202-uur-make-the-token-level-shap-explanantion-s](.planning/quick/261202-uur-make-the-token-level-shap-explanantion-s/) |
 | 261202-v1w | Calibrate symptom sentiment away from neutral and make UI copy user-friendly with technical terms in brackets | 2026-12-02 | fe74190 | [261202-v1w-calibrate-symptom-sentiment-away-from-ne](.planning/quick/261202-v1w-calibrate-symptom-sentiment-away-from-ne/) |
 | 261202-vcj | Add UI language selector to translate the dashboard into EN/HI/OR offline | 2026-12-02 | 5aa0d8e | [261202-vcj-add-ui-language-selector-to-translate-th](.planning/quick/261202-vcj-add-ui-language-selector-to-translate-th/) |
+| 261202-vp1 | Standardize all translators to use GoogleTranslator exclusively | 2026-12-02 | 19d1b1f | [261202-vp1-standardize-all-translators-to-use-googl](.planning/quick/261202-vp1-standardize-all-translators-to-use-googl/) |
 
 ## Session Continuity
 
