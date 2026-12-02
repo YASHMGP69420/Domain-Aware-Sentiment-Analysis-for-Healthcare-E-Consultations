@@ -108,6 +108,7 @@ None yet.
 | 261202-vcj | Add UI language selector to translate the dashboard into EN/HI/OR offline | 2026-12-02 | 5aa0d8e | [261202-vcj-add-ui-language-selector-to-translate-th](.planning/quick/261202-vcj-add-ui-language-selector-to-translate-th/) |
 | 261202-vp1 | Standardize all translators to use GoogleTranslator exclusively | 2026-12-02 | 19d1b1f | [261202-vp1-standardize-all-translators-to-use-googl](.planning/quick/261202-vp1-standardize-all-translators-to-use-googl/) |
 | 261202-wrq | Add semantic meaning preserver to SpeechTranscriber | 2026-12-02 | 6d3fc22 | [261202-wrq-add-semantic-meaning-preserver-to-speech](.planning/quick/261202-wrq-add-semantic-meaning-preserver-to-speech/) |
+| 261202-ww7 | Fix urgency detector lexicon and dashboard urgency progress bar | 2026-12-02 | 830cb99 | [261202-ww7-fix-urgency-detector-and-dashboard-displ](.planning/quick/261202-ww7-fix-urgency-detector-and-dashboard-displ/) |
 
 ## Session Continuity
 
