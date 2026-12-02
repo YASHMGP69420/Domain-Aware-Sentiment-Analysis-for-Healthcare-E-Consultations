@@ -81,7 +81,9 @@ Plans:
   2. System applies negation/temporal guards and head+tail >128-token chunking so negated symptoms do not false-trigger and late-appearing red flags are not truncated
   3. System detects English, Hindi (`\u0900-\u097F`), and Odia (`\u0B00-\u0B7F`) inputs using Unicode pre-filtering and `lingua-language-detector`
   4. System translates Hindi and Odia inputs to English (via NLLB-200 / `deep-translator` + clinical glossary fallback) while preserving both original and translated text for BioBERT and SHAP
-**Plans**: TBD
+**Plans**: 1/2 plans executed
+- [x] 05-01-PLAN.md
+- [ ] 05-02-PLAN.md
 
 ### Phase 6: Interactive Clinical Dashboard
 **Goal**: Clinicians can analyze live English, Hindi, and Odia e-consultations in a Streamlit dashboard with sentiment probabilities, urgency alerts, SHAP highlights, sample exploration, and benchmark charts
@@ -106,5 +108,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 2. BioBERT Sentiment & Evaluation | 2/2 | Complete    | 2026-12-01 |
 | 3. SHAP Token-Level Explainability | 1/1 | Complete    | 2026-12-01 |
 | 4. Multi-Model Benchmark Comparison | 1/1 | Complete    | 2026-12-01 |
-| 5. Clinical Urgency & Multilingual Inference | 0/TBD | Not started | - |
+| 5. Clinical Urgency & Multilingual Inference | 1/2 | In Progress | - |
 | 6. Interactive Clinical Dashboard | 0/TBD | Not started | - |

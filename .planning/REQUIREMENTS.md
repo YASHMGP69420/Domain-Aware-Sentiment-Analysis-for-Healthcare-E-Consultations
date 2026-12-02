@@ -31,8 +31,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Urgency Detection
 
-- [ ] **URG-01**: System classifies each e-consultation as Critical vs Non-Critical with an urgency score independent of sentiment polarity.
-- [ ] **URG-02**: Urgency module applies negation/temporal guards and head+tail >128-token chunking so negated symptoms don't false-trigger and late-appearing red flags aren't truncated.
+- [x] **URG-01**: System classifies each e-consultation as Critical vs Non-Critical with an urgency score independent of sentiment polarity.
+- [x] **URG-02**: Urgency module applies negation/temporal guards and head+tail >128-token chunking so negated symptoms don't false-trigger and late-appearing red flags aren't truncated.
 
 ### Multilingual Support (English, Hindi, Odia)
 
@@ -86,8 +86,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | XAI-02 | Phase 3 | Complete |
 | BENCH-01 | Phase 4 | Complete |
 | BENCH-02 | Phase 4 | Complete |
-| URG-01 | Phase 5 | Pending |
-| URG-02 | Phase 5 | Pending |
+| URG-01 | Phase 5 | Complete |
+| URG-02 | Phase 5 | Complete |
 | LANG-01 | Phase 5 | Pending |
 | LANG-02 | Phase 5 | Pending |
 | UI-01 | Phase 6 | Pending |
