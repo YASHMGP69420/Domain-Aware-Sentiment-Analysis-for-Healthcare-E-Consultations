@@ -10,7 +10,7 @@ covered_files:
   - "pyproject.toml"
   - "requirements.txt"
   - "tests/test_dashboard.py"
-covered_digest: "v4:sha256:b97c98d9c3425a82c08868d22eb8b67926cc491fcce87881d48172a44f1838a1"
+covered_digest: "v4:sha256:ea3f7f735c2412317f8bd6adb92d70ec5cb7bfa1e129695f92b67fe646845ce1"
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:

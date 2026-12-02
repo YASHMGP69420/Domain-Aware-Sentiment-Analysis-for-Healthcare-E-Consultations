@@ -41,8 +41,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Clinical Dashboard (Streamlit)
 
-- [ ] **UI-01**: Clinician can paste or select an e-consultation (EN/HI/OR) in Streamlit to view predicted sentiment, confidence probabilities, Critical/Non-Critical urgency alert, and SHAP token highlights.
-- [ ] **UI-02**: Clinician can browse and filter pre-loaded sample e-consultations (including mixed-sentiment and negation edge cases) and inspect pre-computed 3-model benchmark metrics and ROC/CM plots.
+- [x] **UI-01**: Clinician can paste or select an e-consultation (EN/HI/OR) in Streamlit to view predicted sentiment, confidence probabilities, Critical/Non-Critical urgency alert, and SHAP token highlights.
+- [x] **UI-02**: Clinician can browse and filter pre-loaded sample e-consultations (including mixed-sentiment and negation edge cases) and inspect pre-computed 3-model benchmark metrics and ROC/CM plots.
 
 ## v2 Requirements
 
@@ -90,8 +90,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | URG-02 | Phase 5 | Complete |
 | LANG-01 | Phase 5 | Complete |
 | LANG-02 | Phase 5 | Complete |
-| UI-01 | Phase 6 | Pending |
-| UI-02 | Phase 6 | Pending |
+| UI-01 | Phase 6 | Complete |
+| UI-02 | Phase 6 | Complete |
 
 **Coverage:**
 - v1 requirements: 16 total

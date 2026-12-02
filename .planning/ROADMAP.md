@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: SHAP Token-Level Explainability** - Word-level SHAP attributions (`PartitionExplainer`) with subword merging and CPU `max_evals` tuning (completed 2026-12-01)
 - [x] **Phase 4: Multi-Model Benchmark Comparison** - Side-by-side 3-class evaluation of BioBERT, Bio_ClinicalBERT, and RoBERTa-base with exported metrics and plots (completed 2026-12-01)
 - [x] **Phase 5: Clinical Urgency & Multilingual Inference** - Independent Critical/Non-Critical urgency triage (negation/temporal guards, >128-token chunking) and EN/HI/OR Translate-then-Explain routing (completed 2026-12-02)
-- [ ] **Phase 6: Interactive Clinical Dashboard** - Streamlit web app for real-time EN/HI/OR analysis, urgency alerts, SHAP highlights, sample explorer, and benchmark inspection
+- [x] **Phase 6: Interactive Clinical Dashboard** - Streamlit web app for real-time EN/HI/OR analysis, urgency alerts, SHAP highlights, sample explorer, and benchmark inspection (completed 2026-12-02)
 
 ## Phase Details
 
@@ -109,4 +109,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 3. SHAP Token-Level Explainability | 1/1 | Complete    | 2026-12-01 |
 | 4. Multi-Model Benchmark Comparison | 1/1 | Complete    | 2026-12-01 |
 | 5. Clinical Urgency & Multilingual Inference | 2/2 | Complete    | 2026-12-02 |
-| 6. Interactive Clinical Dashboard | 0/TBD | Not started | - |
+| 6. Interactive Clinical Dashboard | 1/1 | Complete    | 2026-12-02 |
