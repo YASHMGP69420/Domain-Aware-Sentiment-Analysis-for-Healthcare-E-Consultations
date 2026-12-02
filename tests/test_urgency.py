@@ -61,3 +61,10 @@ def test_head_tail_chunking_over_128_tokens() -> None:
     assert result.label == "Critical"
     assert "slurred speech" in result.matched_flags
     assert "blurred vision" in result.matched_flags
+
+
+def test_routine_symptom_fever_scores_non_critical_with_flag() -> None:
+    result = classify_urgency("I have fever")
+    assert result.label == "Non-Critical"
+    assert 0.0 < result.score < 0.5
+    assert "fever" in result.matched_flags

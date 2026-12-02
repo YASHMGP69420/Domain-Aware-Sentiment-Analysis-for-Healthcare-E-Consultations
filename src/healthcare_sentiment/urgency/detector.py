@@ -34,6 +34,14 @@ _DEFAULT_LEXICON: list[tuple[str, str, float]] = [
     (r"\bemergency help\b", "emergency help", 0.85),
     (r"\bsuicidal\b", "suicidal", 0.95),
     (r"\bsevere bleeding\b", "severe bleeding", 0.90),
+    # Routine / moderate clinical symptoms (Non-Critical unless combined with red flags)
+    (r"\bfever\b", "fever", 0.30),
+    (r"\bvomiting\b", "vomiting", 0.35),
+    (r"\binfection\b", "infection", 0.30),
+    (r"\bsevere headache\b", "severe headache", 0.40),
+    (r"\bpersistent cough\b", "persistent cough", 0.25),
+    (r"\bsore throat\b", "sore throat", 0.20),
+    (r"\bnausea\b", "nausea", 0.25),
 ]
 
 _CLAUSE_SPLIT_RE = re.compile(
