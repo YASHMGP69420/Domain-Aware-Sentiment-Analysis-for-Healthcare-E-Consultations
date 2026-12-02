@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import re
 import wave
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -26,6 +27,110 @@ SPEECH_WHISPER_LANG_MAP: dict[LanguageCode, str] = {
 
 _MIN_WAV_HEADER_BYTES = 44
 _DEFAULT_MAX_AUDIO_BYTES = 10 * 1024 * 1024
+
+_CLINICAL_HOMOPHONE_REPAIRS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\bhave\s+favor\b", re.IGNORECASE), "have fever"),
+    (re.compile(r"\bjust\s+pain\b", re.IGNORECASE), "chest pain"),
+    (re.compile(r"\bhead\s+egg\b", re.IGNORECASE), "headache"),
+    (re.compile(r"\bsoar\s+throat\b", re.IGNORECASE), "sore throat"),
+    (re.compile(r"\bshortness\s+of\s+bread\b", re.IGNORECASE), "shortness of breath"),
+]
+
+_CLINICAL_FIT_PATTERNS: list[re.Pattern[str]] = [
+    re.compile(pattern, re.IGNORECASE)
+    for pattern in (
+        r"\bcrushing chest\b",
+        r"\bchest pain\b",
+        r"\bcannot breathe\b",
+        r"\bshortness of breath\b",
+        r"\bdifficulty breathing\b",
+        r"\bdyspnea\b",
+        r"\bslurred speech\b",
+        r"\bblurred vision\b",
+        r"\bneck stiffness\b",
+        r"\bconfusion\b",
+        r"\bunconscious\b",
+        r"\bfainting\b",
+        r"\bseizure\b",
+        r"\bhigh fever\b",
+        r"\bfever\b",
+        r"\bvomiting\b",
+        r"\binfection\b",
+        r"\bsevere headache\b",
+        r"\bheadache\b",
+        r"\bpersistent cough\b",
+        r"\bcough\b",
+        r"\bsore throat\b",
+        r"\bnausea\b",
+        r"\bbleeding\b",
+        r"\bpain\b",
+        r"\bdizziness\b",
+        r"\bsymptom(?:s)?\b",
+        r"\bdoctor\b",
+        r"\bmedicine\b",
+        r"\bprescription\b",
+    )
+]
+
+
+def _repair_clinical_homophones(text: str) -> str:
+    """Repair common clinical ASR homophones using safe contextual patterns."""
+    repaired = text
+    for pattern, replacement in _CLINICAL_HOMOPHONE_REPAIRS:
+        def _replace(match: re.Match[str], repl: str = replacement) -> str:
+            matched = match.group(0)
+            if matched and matched[0].isupper():
+                return repl[0].upper() + repl[1:]
+            return repl
+
+        repaired = pattern.sub(_replace, repaired)
+    return repaired
+
+
+def _score_clinical_fit(text: str) -> float:
+    """Score how well a candidate transcript fits clinical symptom/urgency vocabulary."""
+    matches = sum(1 for pattern in _CLINICAL_FIT_PATTERNS if pattern.search(text))
+    return min(matches * 0.25, 1.0)
+
+
+def _select_best_transcript(raw_result: Any) -> str:
+    """Select and repair the best transcript from Google Web Speech n-best or str output."""
+    if isinstance(raw_result, str):
+        cleaned = raw_result.strip()
+        return _repair_clinical_homophones(cleaned) if cleaned else ""
+
+    if isinstance(raw_result, dict):
+        alternatives = raw_result.get("alternative", [])
+        if not isinstance(alternatives, list):
+            return ""
+        best_text = ""
+        best_score = float("-inf")
+        for item in alternatives:
+            if isinstance(item, dict):
+                candidate = str(item.get("transcript", "")).strip()
+                raw_conf = item.get("confidence", 0.5)
+                try:
+                    confidence = float(raw_conf) if raw_conf is not None else 0.5
+                except (TypeError, ValueError):
+                    confidence = 0.5
+            elif isinstance(item, str):
+                candidate = item.strip()
+                confidence = 0.5
+            else:
+                continue
+
+            if not candidate:
+                continue
+
+            repaired = _repair_clinical_homophones(candidate)
+            score = confidence + _score_clinical_fit(repaired)
+            if score > best_score:
+                best_score = score
+                best_text = repaired
+        return best_text
+
+    cleaned = str(raw_result).strip()
+    return _repair_clinical_homophones(cleaned) if cleaned else ""
 
 
 @dataclass(frozen=True)
@@ -116,7 +221,10 @@ class SpeechTranscriber:
         try:
             with sr.AudioFile(io.BytesIO(wav_bytes)) as source:
                 audio = recognizer.record(source)
-            transcript = recognizer.recognize_google(audio, language=locale)
+            try:
+                raw_result = recognizer.recognize_google(audio, language=locale, show_all=True)
+            except TypeError:
+                raw_result = recognizer.recognize_google(audio, language=locale)
         except sr.UnknownValueError:
             return TranscriptionResult(
                 text="",
@@ -136,7 +244,7 @@ class SpeechTranscriber:
                 error_detail=str(exc),
             )
 
-        cleaned = str(transcript).strip()
+        cleaned = _select_best_transcript(raw_result)
         if not cleaned:
             return TranscriptionResult(
                 text="",

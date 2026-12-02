@@ -33,7 +33,7 @@ def make_synthetic_wav_bytes(duration_sec: float = 0.25, sample_rate: int = 1600
 def _install_fake_speech_recognition(
     monkeypatch: pytest.MonkeyPatch,
     *,
-    transcript: str = "",
+    transcript: str | dict[str, object] = "",
     error_kind: str | None = None,
     calls: list[dict[str, object]] | None = None,
 ) -> types.ModuleType:
@@ -59,7 +59,12 @@ def _install_fake_speech_recognition(
         def record(self, source: io.BytesIO) -> bytes:
             return source.read()
 
-        def recognize_google(self, audio_data: bytes, language: str = "en-IN") -> str:
+        def recognize_google(
+            self,
+            audio_data: bytes,
+            language: str = "en-IN",
+            show_all: bool = False,
+        ) -> str | dict[str, object]:
             if calls is not None:
                 calls.append({"audio_len": len(audio_data), "language": language})
             if error_kind == "unknown":
@@ -207,3 +212,54 @@ def test_offline_fallback_unavailable_without_faster_whisper(
     assert res.status == "offline_unavailable"
     assert res.backend == "none"
     assert res.language == "or"
+
+
+def test_nbest_clinical_ranking_selects_clinical_candidate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _install_fake_speech_recognition(
+        monkeypatch,
+        transcript={
+            "alternative": [
+                {"transcript": "I have a flat tire today", "confidence": 0.90},
+                {"transcript": "I have chest pain and fever", "confidence": 0.85},
+            ]
+        },
+    )
+
+    res = SpeechTranscriber().transcribe(make_synthetic_wav_bytes(), language="en")
+    assert res.status == "ok"
+    assert res.backend == "google"
+    assert res.text == "I have chest pain and fever"
+
+
+def test_contextual_homophone_repair_and_non_clinical_preservation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _install_fake_speech_recognition(
+        monkeypatch,
+        transcript={
+            "alternative": [
+                {"transcript": "I have favor and just pain", "confidence": 0.88},
+            ]
+        },
+    )
+    res1 = SpeechTranscriber().transcribe(make_synthetic_wav_bytes(), language="en")
+    assert res1.status == "ok"
+    assert res1.text == "I have fever and chest pain"
+
+    _install_fake_speech_recognition(
+        monkeypatch,
+        transcript="severe head egg",
+    )
+    res2 = SpeechTranscriber().transcribe(make_synthetic_wav_bytes(), language="en")
+    assert res2.status == "ok"
+    assert res2.text == "severe headache"
+
+    _install_fake_speech_recognition(
+        monkeypatch,
+        transcript="I have a favor to ask",
+    )
+    res3 = SpeechTranscriber().transcribe(make_synthetic_wav_bytes(), language="en")
+    assert res3.status == "ok"
+    assert res3.text == "I have a favor to ask"
