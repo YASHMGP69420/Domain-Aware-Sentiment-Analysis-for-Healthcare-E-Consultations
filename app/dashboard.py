@@ -110,10 +110,12 @@ def _resolve_checkpoint_dir(checkpoint_dir: str | Path | None) -> Path | None:
 
 
 @st.cache_resource
-def load_pipeline(checkpoint_dir: str | None = None) -> ClinicalInferencePipeline:
+def load_pipeline(
+    checkpoint_dir: str | None = None, use_nllb: bool = False
+) -> ClinicalInferencePipeline:
     """Load the clinical inference pipeline, falling back gracefully if no checkpoint exists."""
     resolved = _resolve_checkpoint_dir(checkpoint_dir)
-    return ClinicalInferencePipeline(checkpoint_dir=resolved)
+    return ClinicalInferencePipeline(checkpoint_dir=resolved, use_nllb=use_nllb)
 
 
 @st.cache_resource
@@ -406,6 +408,14 @@ def main() -> None:
             st.success("Checkpoint detected")
         else:
             st.info("Offline rule-based fallback active (no checkpoint on disk)")
+        use_nllb = st.checkbox(
+            "Offline NLLB-200 Translation (600M)",
+            value=False,
+            help=(
+                "Uses facebook/nllb-200-distilled-600M offline for full Hindi/Odia "
+                "translation without rate limits."
+            ),
+        )
 
     st.title("Healthcare E-Consultation Sentiment & Urgency")
     tab_live, tab_samples, tab_benchmarks = st.tabs(
