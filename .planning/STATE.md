@@ -102,6 +102,7 @@ None yet.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 261202-uur | Make token-level SHAP explanation simple to view and understand | 2026-12-02 | 7867faf | [261202-uur-make-the-token-level-shap-explanantion-s](.planning/quick/261202-uur-make-the-token-level-shap-explanantion-s/) |
+| 261202-v1w | Calibrate symptom sentiment away from neutral and make UI copy user-friendly with technical terms in brackets | 2026-12-02 | fe74190 | [261202-v1w-calibrate-symptom-sentiment-away-from-ne](.planning/quick/261202-v1w-calibrate-symptom-sentiment-away-from-ne/) |
 
 ## Session Continuity
 
