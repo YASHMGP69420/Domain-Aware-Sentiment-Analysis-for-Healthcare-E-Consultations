@@ -98,7 +98,6 @@ def test_live_analyzer_with_mocked_pipeline_and_explainer(
     at = AppTest.from_file(DASHBOARD_PATH, default_timeout=15)
     at.run()
 
-    at.checkbox[0].set_value(False).run()
     at.text_input[0].set_value("").run()
     at.text_area[0].set_value("मुझे सीने में तेज दर्द है").run()
     analyze_btn = next(

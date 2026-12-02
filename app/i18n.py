@@ -30,13 +30,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Using offline symptom rules "
             "(Offline rule-based fallback active — no checkpoint on disk)"
         ),
-        "use_nllb_label": (
-            "Translate Hindi & Odia Offline (Offline NLLB-200 Translation, 600M)"
-        ),
-        "use_nllb_help": (
-            "Uses facebook/nllb-200-distilled-600M offline for full Hindi/Odia "
-            "translation without rate limits."
-        ),
         "tab_live": "Check a Message (Live Analyzer)",
         "tab_samples": "Try Example Messages (Sample Explorer)",
         "tab_benchmarks": "Compare AI Models (Model Benchmarks)",
@@ -187,13 +180,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "ऑफ़लाइन लक्षण नियमों का उपयोग हो रहा है "
             "(ऑफ़लाइन नियम-आधारित फ़ॉलबैक सक्रिय — डिस्क पर चेकपॉइंट नहीं मिला)"
         ),
-        "use_nllb_label": (
-            "हिन्दी और उड़िया का ऑफ़लाइन अनुवाद करें (ऑफ़लाइन NLLB-200 अनुवाद, 600M)"
-        ),
-        "use_nllb_help": (
-            "बिना दर सीमा के पूर्ण हिन्दी/उड़िया अनुवाद के लिए facebook/nllb-200-distilled-600M "
-            "का ऑफ़लाइन उपयोग करता है।"
-        ),
         "tab_live": "संदेश जांचें (लाइव विश्लेषक)",
         "tab_samples": "उदाहरण संदेश देखें (नमूना एक्सप्लोरर)",
         "tab_benchmarks": "AI मॉडल की तुलना करें (मॉडल बेंचमार्क)",
@@ -340,13 +326,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "checkpoint_missing_fallback": (
             "ଅଫଲାଇନ୍ ଲକ୍ଷଣ ନିୟମ ବ୍ୟବହାର କରାଯାଉଛି "
             "(ଅଫଲାଇନ୍ ନିୟମ-ଆଧାରିତ ଫଲବ୍ୟାକ୍ ସକ୍ରିୟ — ଡିସ୍କରେ ଚେକପଏଣ୍ଟ ନାହିଁ)"
-        ),
-        "use_nllb_label": (
-            "ହିନ୍ଦୀ ଏବଂ ଓଡ଼ିଆକୁ ଅଫଲାଇନ୍ ଅନୁବାଦ କରନ୍ତୁ (ଅଫଲାଇନ୍ NLLB-200 ଅନୁବାଦ, 600M)"
-        ),
-        "use_nllb_help": (
-            "ବିନା ହାର ସୀମାରେ ସମ୍ପୂର୍ଣ୍ଣ ହିନ୍ଦୀ/ଓଡ଼ିଆ ଅନୁବାଦ ପାଇଁ facebook/nllb-200-distilled-600M "
-            "ଅଫଲାଇନ୍ ବ୍ୟବହାର କରେ।"
         ),
         "tab_live": "ସନ୍ଦେଶ ଯାଞ୍ଚ କରନ୍ତୁ (ଲାଇଭ୍ ବିଶ୍ଳେଷକ)",
         "tab_samples": "ଉଦାହରଣ ସନ୍ଦେଶ ଦେଖନ୍ତୁ (ନମୁନା ଏକ୍ସପ୍ଲୋରର୍)",

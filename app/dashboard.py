@@ -181,8 +181,9 @@ def load_pipeline(
     checkpoint_dir: str | None = None, use_nllb: bool = False
 ) -> ClinicalInferencePipeline:
     """Load the clinical inference pipeline, falling back gracefully if no checkpoint exists."""
+    del use_nllb
     resolved = _resolve_checkpoint_dir(checkpoint_dir)
-    return ClinicalInferencePipeline(checkpoint_dir=resolved, use_nllb=use_nllb)
+    return ClinicalInferencePipeline(checkpoint_dir=resolved)
 
 
 @st.cache_resource
@@ -304,7 +305,7 @@ def _build_top_words_chart(
 
 
 def _render_live_analyzer(
-    checkpoint_path: str | None, use_nllb: bool = False, lang: str = "en"
+    checkpoint_path: str | None, lang: str = "en"
 ) -> None:
     st.subheader(t("live_subheader", lang))
     st.text_area(
@@ -342,7 +343,7 @@ def _render_live_analyzer(
         else:
             try:
                 with st.spinner(t("analyzing_spinner", lang)):
-                    pipeline = load_pipeline(checkpoint_path, use_nllb=use_nllb)
+                    pipeline = load_pipeline(checkpoint_path)
                     result = pipeline.analyze(text)
                     explainer = load_explainer(checkpoint_path)
                     shap_result = explainer.explain(result.translated_text) if explainer else None
@@ -629,11 +630,6 @@ def main() -> None:
             st.success(t("checkpoint_detected", lang))
         else:
             st.info(t("checkpoint_missing_fallback", lang))
-        use_nllb = st.checkbox(
-            t("use_nllb_label", lang),
-            value=True,
-            help=t("use_nllb_help", lang),
-        )
 
     st.title(t("main_title", lang))
     tab_live, tab_samples, tab_benchmarks = st.tabs(
@@ -645,7 +641,7 @@ def main() -> None:
     )
 
     with tab_live:
-        _render_live_analyzer(checkpoint_input, use_nllb=use_nllb, lang=lang)
+        _render_live_analyzer(checkpoint_input, lang=lang)
     with tab_samples:
         _render_sample_explorer(lang=lang)
     with tab_benchmarks:
