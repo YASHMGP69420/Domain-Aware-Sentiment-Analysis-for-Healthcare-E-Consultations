@@ -168,7 +168,12 @@ def run_benchmark(
         set_seed(run_cfg.seed)
 
         if do_lower is not None:
-            tok = AutoTokenizer.from_pretrained(model_id, do_lower_case=do_lower)
+            try:
+                tok = AutoTokenizer.from_pretrained(model_id, do_lower_case=do_lower)
+            except ValueError:
+                from transformers import BertTokenizer
+
+                tok = BertTokenizer.from_pretrained(model_id, do_lower_case=do_lower)
         else:
             tok = AutoTokenizer.from_pretrained(model_id)
 
@@ -183,13 +188,24 @@ def run_benchmark(
             max_steps = 2
 
         id2label, label2id = get_label_maps(len(label_names))
-        mdl = AutoModelForSequenceClassification.from_pretrained(
-            model_id,
-            num_labels=len(label_names),
-            id2label=id2label,
-            label2id=label2id,
-            dtype=torch.float32,
-        )
+        try:
+            mdl = AutoModelForSequenceClassification.from_pretrained(
+                model_id,
+                num_labels=len(label_names),
+                id2label=id2label,
+                label2id=label2id,
+                dtype=torch.float32,
+            )
+        except ValueError:
+            from transformers import BertForSequenceClassification
+
+            mdl = BertForSequenceClassification.from_pretrained(
+                model_id,
+                num_labels=len(label_names),
+                id2label=id2label,
+                label2id=label2id,
+                dtype=torch.float32,
+            )
 
         model_out_dir = Path(run_cfg.output_dir) / f"{dataset_name}_{slug}"
         model_out_dir.mkdir(parents=True, exist_ok=True)
