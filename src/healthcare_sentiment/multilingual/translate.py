@@ -106,16 +106,22 @@ class ClinicalTranslator:
 
     def _translate_nllb(self, text: str, source_language: LanguageCode) -> str:
         if self._nllb_pipeline is None:
-            from transformers import pipeline
+            from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
-            self._nllb_pipeline = pipeline(
-                "translation",
-                model=self.nllb_model_id,
-                src_lang=_NLLB_LANG_CODES[source_language],
-                tgt_lang="eng_Latn",
-            )
-        output = self._nllb_pipeline(text, max_length=256)
-        return str(output[0]["translation_text"]).strip()
+            tok = AutoTokenizer.from_pretrained(self.nllb_model_id)
+            mdl = AutoModelForSeq2SeqLM.from_pretrained(self.nllb_model_id)
+            self._nllb_pipeline = (tok, mdl)
+
+        tok, mdl = self._nllb_pipeline
+        tok.src_lang = _NLLB_LANG_CODES[source_language]
+        inputs = tok(text, return_tensors="pt")
+        forced_bos_token_id = tok.convert_tokens_to_ids("eng_Latn")
+        generated = mdl.generate(
+            **inputs,
+            forced_bos_token_id=forced_bos_token_id,
+            max_new_tokens=256,
+        )
+        return str(tok.batch_decode(generated, skip_special_tokens=True)[0]).strip()
 
     def _translate_deep_translator(self, text: str, source_language: LanguageCode) -> str:
         from deep_translator import GoogleTranslator, MyMemoryTranslator
