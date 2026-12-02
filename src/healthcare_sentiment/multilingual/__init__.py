@@ -5,6 +5,13 @@ from healthcare_sentiment.multilingual.detect import (
     LanguageDetector,
     detect_language,
 )
+from healthcare_sentiment.multilingual.speech import (
+    SPEECH_GOOGLE_LANG_MAP,
+    SPEECH_WHISPER_LANG_MAP,
+    SpeechTranscriber,
+    TranscriptionResult,
+    transcribe_audio,
+)
 from healthcare_sentiment.multilingual.translate import (
     CLINICAL_GLOSSARY,
     ClinicalTranslator,
@@ -17,7 +24,12 @@ __all__ = [
     "ClinicalTranslator",
     "LanguageDetectionResult",
     "LanguageDetector",
+    "SPEECH_GOOGLE_LANG_MAP",
+    "SPEECH_WHISPER_LANG_MAP",
+    "SpeechTranscriber",
+    "TranscriptionResult",
     "TranslationResult",
     "detect_language",
+    "transcribe_audio",
     "translate_to_english",
 ]
