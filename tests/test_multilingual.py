@@ -53,3 +53,31 @@ def test_translate_passthrough_english() -> None:
     assert res.backend == "passthrough"
     assert res.translated_text == text
     assert res.original_text == text
+
+
+class _MockSentimentPredictor:
+    def predict(self, text: str) -> dict[str, object]:
+        return {
+            "label": "Negative",
+            "confidence": 0.94,
+            "probabilities": {"Negative": 0.94, "Neutral": 0.04, "Positive": 0.02},
+        }
+
+
+def test_pipeline_e2e_hindi_critical() -> None:
+    from healthcare_sentiment.pipeline import ClinicalInferencePipeline
+
+    pipeline = ClinicalInferencePipeline(
+        sentiment_predictor=_MockSentimentPredictor(),  # type: ignore[arg-type]
+        translator_backend="glossary",
+    )
+    hindi_text = "सीने में तेज दर्द हो रहा है और सांस लेने में बहुत कठिनाई हो रही है।"
+    result = pipeline.analyze(hindi_text)
+
+    assert result.original_text == hindi_text
+    assert result.source_language == "hi"
+    assert result.translation_backend == "glossary"
+    assert "chest pain" in result.translated_text.lower()
+    assert result.sentiment["label"] == "Negative"
+    assert result.urgency.label == "Critical"
+
