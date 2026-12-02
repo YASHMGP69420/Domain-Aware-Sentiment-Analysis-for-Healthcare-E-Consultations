@@ -68,3 +68,43 @@ def test_routine_symptom_fever_scores_non_critical_with_flag() -> None:
     assert result.label == "Non-Critical"
     assert 0.0 < result.score < 0.5
     assert "fever" in result.matched_flags
+
+
+def test_expanded_emergency_phrases_classify_critical() -> None:
+    emergency_phrases = [
+        "I can't breathe properly right now",
+        "My father might be having a heart attack",
+        "I think she is having a stroke",
+        "There is heavy bleeding from the wound",
+        "Patient is coughing up blood",
+        "Child is choking on food",
+        "He passed out in the hallway",
+        "Possible medication overdose",
+        "Experiencing severe pain in my back",
+        "This is unbearable pain",
+        "This is a medical emergency",
+        "Please call an ambulance immediately",
+    ]
+    for text in emergency_phrases:
+        result = classify_urgency(text)
+        assert result.label == "Critical", f"Expected Critical for: {text!r}"
+        assert result.score >= 0.5, f"Expected score >= 0.5 for: {text!r}"
+        assert result.matched_flags, f"Expected matched_flags for: {text!r}"
+
+
+def test_expanded_routine_symptoms_classify_non_critical() -> None:
+    routine_phrases = [
+        ("I have a mild headache", "headache"),
+        ("Experiencing abdominal pain since morning", "abdominal pain"),
+        ("I have stomach pain after lunch", "stomach pain"),
+        ("Patient reports diarrhea", "diarrhea"),
+        ("There is a small rash on my arm", "rash"),
+        ("Feeling general fatigue today", "fatigue"),
+        ("I have a dry cough", "cough"),
+        ("Mild pain in my knee", "pain"),
+    ]
+    for text, expected_flag in routine_phrases:
+        result = classify_urgency(text)
+        assert result.label == "Non-Critical", f"Expected Non-Critical for: {text!r}"
+        assert 0.0 < result.score < 0.5, f"Expected 0 < score < 0.5 for: {text!r}"
+        assert expected_flag in result.matched_flags

@@ -112,6 +112,24 @@ button[data-baseweb="tab"][aria-selected="true"] {
     color: #CCFBF1;
     margin-bottom: 16px;
 }
+.urgency-bar-track {
+    width: 100%;
+    height: 10px;
+    background-color: rgba(255, 255, 255, 0.15);
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+.urgency-bar-fill-critical {
+    height: 100%;
+    background-color: #EF4444;
+    border-radius: 5px;
+}
+.urgency-bar-fill-normal {
+    height: 100%;
+    background-color: #14B8A6;
+    border-radius: 5px;
+}
 .empty-state-card {
     background-color: #1E293B;
     color: #E2E8F0;
@@ -465,6 +483,7 @@ def _render_live_analyzer(
     # Urgency Banner
     urgency = result.urgency
     urgency_label_display = translate_label(urgency.label, lang)
+    urgency_pct = int(round(min(1.0, max(0.0, urgency.score)) * 100))
     if urgency.label == "Critical":
         flags_text = ", ".join(urgency.matched_flags) or t("none_label", lang)
         st.markdown(
@@ -472,7 +491,10 @@ def _render_live_analyzer(
             <div class="urgency-critical">
                 <strong>{t("urgency_critical_title", lang)}</strong> —
                 {t("urgency_level_label", lang)}: {urgency_label_display}
-                ({t("urgency_score_label", lang)}: {urgency.score:.2f})<br/>
+                ({t("urgency_score_label", lang)}: {urgency.score:.2f} / 1.00 — {urgency_pct}%)
+                <div class="urgency-bar-track">
+                    <div class="urgency-bar-fill-critical" style="width: {urgency_pct}%;"></div>
+                </div>
                 {t("matched_red_flags_label", lang)}: {flags_text}
             </div>
             """,
@@ -482,7 +504,7 @@ def _render_live_analyzer(
         cues_html = ""
         if urgency.matched_flags:
             cues_html = (
-                f"<br/>{t('matched_clinical_cues_label', lang)}: "
+                f"{t('matched_clinical_cues_label', lang)}: "
                 f"{', '.join(urgency.matched_flags)}"
             )
         st.markdown(
@@ -490,7 +512,11 @@ def _render_live_analyzer(
             <div class="urgency-normal">
                 <strong>{t("urgency_routine_title", lang)}</strong> —
                 {t("urgency_level_label", lang)}: {urgency_label_display}
-                ({t("urgency_score_label", lang)}: {urgency.score:.2f}){cues_html}
+                ({t("urgency_score_label", lang)}: {urgency.score:.2f} / 1.00 — {urgency_pct}%)
+                <div class="urgency-bar-track">
+                    <div class="urgency-bar-fill-normal" style="width: {urgency_pct}%;"></div>
+                </div>
+                {cues_html}
             </div>
             """,
             unsafe_allow_html=True,
