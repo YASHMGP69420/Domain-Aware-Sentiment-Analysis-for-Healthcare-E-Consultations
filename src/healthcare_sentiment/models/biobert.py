@@ -29,7 +29,12 @@ def load_biobert_tokenizer(
     do_lower_case: bool = False,
 ) -> Any:
     """Load cased BioBERT WordPiece tokenizer with explicit do_lower_case=False."""
-    return AutoTokenizer.from_pretrained(model_name, do_lower_case=do_lower_case)
+    try:
+        return AutoTokenizer.from_pretrained(model_name, do_lower_case=do_lower_case)
+    except ValueError:
+        from transformers import BertTokenizer
+
+        return BertTokenizer.from_pretrained(model_name, do_lower_case=do_lower_case)
 
 
 def load_biobert_model(
@@ -39,13 +44,24 @@ def load_biobert_model(
 ) -> Any:
     """Load sequence classification model with explicit label maps and float32 dtype."""
     id2label, label2id = get_label_maps(num_labels)
-    return AutoModelForSequenceClassification.from_pretrained(
-        model_name,
-        num_labels=num_labels,
-        id2label=id2label,
-        label2id=label2id,
-        dtype=dtype,
-    )
+    try:
+        return AutoModelForSequenceClassification.from_pretrained(
+            model_name,
+            num_labels=num_labels,
+            id2label=id2label,
+            label2id=label2id,
+            dtype=dtype,
+        )
+    except ValueError:
+        from transformers import BertForSequenceClassification
+
+        return BertForSequenceClassification.from_pretrained(
+            model_name,
+            num_labels=num_labels,
+            id2label=id2label,
+            label2id=label2id,
+            dtype=dtype,
+        )
 
 
 def load_tokenized_splits(
