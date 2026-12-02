@@ -36,8 +36,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Multilingual Support (English, Hindi, Odia)
 
-- [ ] **LANG-01**: System detects English, Hindi (Devanagari `\u0900-\u097F`), and Odia (`\u0B00-\u0B7F`) using Unicode pre-filtering + `lingua-language-detector`.
-- [ ] **LANG-02**: System translates Hindi and Odia inputs to English (NLLB-200 / `deep-translator` + clinical glossary fallback) and preserves both original and translated text for BioBERT + SHAP.
+- [x] **LANG-01**: System detects English, Hindi (Devanagari `\u0900-\u097F`), and Odia (`\u0B00-\u0B7F`) using Unicode pre-filtering + `lingua-language-detector`.
+- [x] **LANG-02**: System translates Hindi and Odia inputs to English (NLLB-200 / `deep-translator` + clinical glossary fallback) and preserves both original and translated text for BioBERT + SHAP.
 
 ### Clinical Dashboard (Streamlit)
 
@@ -88,8 +88,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BENCH-02 | Phase 4 | Complete |
 | URG-01 | Phase 5 | Complete |
 | URG-02 | Phase 5 | Complete |
-| LANG-01 | Phase 5 | Pending |
-| LANG-02 | Phase 5 | Pending |
+| LANG-01 | Phase 5 | Complete |
+| LANG-02 | Phase 5 | Complete |
 | UI-01 | Phase 6 | Pending |
 | UI-02 | Phase 6 | Pending |
 
