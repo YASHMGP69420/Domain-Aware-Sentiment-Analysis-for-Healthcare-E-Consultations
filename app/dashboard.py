@@ -113,7 +113,15 @@ def load_samples(csv_path: str | None = None) -> pd.DataFrame:
     path = Path(csv_path) if csv_path else SAMPLE_CSV_PATH
     if not path.exists():
         return pd.DataFrame(
-            columns=["id", "text", "language", "sentiment_label", "urgency_label", "condition", "notes"]
+            columns=[
+                "id",
+                "text",
+                "language",
+                "sentiment_label",
+                "urgency_label",
+                "condition",
+                "notes",
+            ]
         )
     return pd.read_csv(path, encoding="utf-8")
 
@@ -146,7 +154,9 @@ def _render_live_analyzer(checkpoint_path: str | None) -> None:
 
     col_analyze, col_clear = st.columns([2, 1])
     with col_analyze:
-        analyze_clicked = st.button("Analyze Consultation", type="primary", use_container_width=True)
+        analyze_clicked = st.button(
+            "Analyze Consultation", type="primary", use_container_width=True
+        )
     with col_clear:
         if st.button("Clear Results", type="secondary", use_container_width=True):
             st.session_state["confirm_clear"] = True
@@ -200,7 +210,9 @@ def _render_live_analyzer(checkpoint_path: str | None) -> None:
 
     # Language & Translation
     lang_label = LANGUAGE_LABELS.get(result.source_language, result.source_language)
-    st.caption(f"Detected Language: **{lang_label}** | Translation Backend: `{result.translation_backend}`")
+    st.caption(
+        f"Detected Language: **{lang_label}** | Translation Backend: `{result.translation_backend}`"
+    )
     if result.source_language != "en":
         orig_col, trans_col = st.columns(2)
         with orig_col:
@@ -212,13 +224,13 @@ def _render_live_analyzer(checkpoint_path: str | None) -> None:
 
     # Urgency Banner
     urgency = result.urgency
-    if urgency.is_critical:
+    if urgency.label == "Critical":
         st.markdown(
             f"""
             <div class="urgency-critical">
                 <strong>CRITICAL URGENCY ALERT</strong> — Label: {urgency.label}
                 (Score: {urgency.score:.2f})<br/>
-                Matched Red Flags: {', '.join(urgency.matched_red_flags) or 'None'}
+                Matched Red Flags: {", ".join(urgency.matched_flags) or "None"}
             </div>
             """,
             unsafe_allow_html=True,
@@ -268,7 +280,9 @@ def _render_sample_explorer() -> None:
 
     f1, f2, f3, f4 = st.columns(4)
     with f1:
-        lang_filter = st.selectbox("Language", ["All"] + sorted(df["language"].dropna().unique().tolist()))
+        lang_filter = st.selectbox(
+            "Language", ["All"] + sorted(df["language"].dropna().unique().tolist())
+        )
     with f2:
         sent_filter = st.selectbox(
             "Sentiment", ["All"] + sorted(df["sentiment_label"].dropna().unique().tolist())
@@ -288,10 +302,14 @@ def _render_sample_explorer() -> None:
     if urg_filter != "All":
         filtered = filtered[filtered["urgency_label"] == urg_filter]
     if search_query.strip():
-        filtered = filtered[filtered["text"].str.contains(search_query.strip(), case=False, na=False)]
+        filtered = filtered[
+            filtered["text"].str.contains(search_query.strip(), case=False, na=False)
+        ]
 
     if filtered.empty:
-        st.warning("No sample consultations match the current filters. Reset filters to view cases.")
+        st.warning(
+            "No sample consultations match the current filters. Reset filters to view cases."
+        )
         return
 
     st.dataframe(
@@ -304,10 +322,15 @@ def _render_sample_explorer() -> None:
         f"#{row['id']} [{row['language']}] {row['condition']} — {row['text'][:60]}...": row["text"]
         for _, row in filtered.iterrows()
     }
-    selected_label = st.selectbox("Select a sample case to load into Live Analyzer", list(sample_options.keys()))
+    selected_label = st.selectbox(
+        "Select a sample case to load into Live Analyzer", list(sample_options.keys())
+    )
     if st.button("Load Selected Sample into Live Analyzer", key="load_sample_btn"):
         st.session_state["consultation_text"] = sample_options[selected_label]
-        st.success("Loaded into Live Analyzer! Switch to the Live Analyzer tab and click Analyze Consultation.")
+        st.success(
+            "Loaded into Live Analyzer! Switch to the Live Analyzer tab and click "
+            "Analyze Consultation."
+        )
 
 
 def _render_model_benchmarks() -> None:
@@ -333,7 +356,9 @@ def _render_model_benchmarks() -> None:
     c1, c2 = st.columns(2)
     with c1:
         if ROC_PLOT_PATH.exists():
-            st.image(str(ROC_PLOT_PATH), caption="Overlaid ROC-AUC Curves", use_container_width=True)
+            st.image(
+                str(ROC_PLOT_PATH), caption="Overlaid ROC-AUC Curves", use_container_width=True
+            )
     with c2:
         if CM_PLOT_PATH.exists():
             st.image(str(CM_PLOT_PATH), caption="Confusion Matrices", use_container_width=True)
