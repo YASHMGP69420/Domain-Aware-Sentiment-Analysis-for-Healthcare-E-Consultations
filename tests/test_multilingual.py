@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import deep_translator
+import pytest
+
 from healthcare_sentiment.multilingual import (
     ClinicalTranslator,
     LanguageDetector,
@@ -80,4 +83,102 @@ def test_pipeline_e2e_hindi_critical() -> None:
     assert "chest pain" in result.translated_text.lower()
     assert result.sentiment["label"] == "Negative"
     assert result.urgency.label == "Critical"
+
+
+def test_translate_uses_google_translator_exclusively(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, str, str]] = []
+
+    class _FakeGoogleTranslator:
+        def __init__(self, source: str, target: str) -> None:
+            self.source = source
+            self.target = target
+
+        def translate(self, text: str) -> str:
+            calls.append((self.source, self.target, text))
+            return "I have severe chest pain"
+
+    monkeypatch.setattr(deep_translator, "GoogleTranslator", _FakeGoogleTranslator)
+
+    for backend in ("auto", "deep-translator"):
+        res = ClinicalTranslator(backend=backend).translate(
+            "सीने में तेज दर्द है", source_language="hi"
+        )
+        assert res.backend == "deep-translator"
+        assert res.translated_text == "I have severe chest pain"
+        assert res.source_language == "hi"
+
+    assert calls == [
+        ("hi", "en", "सीने में तेज दर्द है"),
+        ("hi", "en", "सीने में तेज दर्द है"),
+    ]
+
+
+def test_translate_ignores_use_nllb_noop(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, str, str]] = []
+
+    class _FakeGoogleTranslator:
+        def __init__(self, source: str, target: str) -> None:
+            self.source = source
+            self.target = target
+
+        def translate(self, text: str) -> str:
+            calls.append((self.source, self.target, text))
+            return "Severe headache and fever"
+
+    monkeypatch.setattr(deep_translator, "GoogleTranslator", _FakeGoogleTranslator)
+
+    res = ClinicalTranslator(backend="auto", use_nllb=True).translate(
+        "तेज सिरदर्द और बुखार", source_language="hi"
+    )
+    assert res.backend == "deep-translator"
+    assert res.translated_text == "Severe headache and fever"
+    assert calls == [("hi", "en", "तेज सिरदर्द और बुखार")]
+
+    from healthcare_sentiment.pipeline import ClinicalInferencePipeline
+
+    pipeline = ClinicalInferencePipeline(
+        sentiment_predictor=_MockSentimentPredictor(),  # type: ignore[arg-type]
+        translator_backend="auto",
+        use_nllb=True,
+    )
+    pipeline_res = pipeline.analyze("तेज सिरदर्द और बुखार")
+    assert pipeline_res.translation_backend == "deep-translator"
+    assert pipeline_res.translated_text == "Severe headache and fever"
+
+
+def test_translate_auto_falls_back_to_glossary_on_google_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _FailingGoogleTranslator:
+        def __init__(self, source: str, target: str) -> None:
+            self.source = source
+            self.target = target
+
+        def translate(self, text: str) -> str:
+            raise RuntimeError("network unavailable")
+
+    monkeypatch.setattr(deep_translator, "GoogleTranslator", _FailingGoogleTranslator)
+
+    res = ClinicalTranslator(backend="auto").translate(
+        "सीने में तेज दर्द", source_language="hi"
+    )
+    assert res.backend == "glossary"
+    assert "severe chest pain" in res.translated_text.lower()
+
+    class _EmptyGoogleTranslator:
+        def __init__(self, source: str, target: str) -> None:
+            self.source = source
+            self.target = target
+
+        def translate(self, text: str) -> str:
+            return ""
+
+    monkeypatch.setattr(deep_translator, "GoogleTranslator", _EmptyGoogleTranslator)
+
+    res_empty = ClinicalTranslator(backend="auto").translate(
+        "सीने में तेज दर्द", source_language="hi"
+    )
+    assert res_empty.backend == "glossary"
+    assert "severe chest pain" in res_empty.translated_text.lower()
+
 

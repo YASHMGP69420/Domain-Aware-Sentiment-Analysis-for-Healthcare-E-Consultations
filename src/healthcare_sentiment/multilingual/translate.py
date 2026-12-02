@@ -1,13 +1,13 @@
-"""Tiered clinical translation (NLLB-200 / deep-translator / offline glossary) to English."""
+"""Tiered clinical translation (GoogleTranslator / offline glossary) to English."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Literal
 
 from healthcare_sentiment.multilingual.detect import LanguageCode, detect_language
 
-TranslationBackend = Literal["passthrough", "nllb-200", "deep-translator", "glossary"]
+TranslationBackend = Literal["passthrough", "deep-translator", "glossary"]
 
 # Deterministic offline clinical glossary covering Hindi & Odia terms/phrases
 # from data/sample/sample_consultations.csv and common red-flag symptoms.
@@ -73,13 +73,6 @@ CLINICAL_GLOSSARY: dict[str, dict[str, str]] = {
     },
 }
 
-_NLLB_LANG_CODES: dict[str, str] = {
-    "hi": "hin_Deva",
-    "or": "ory_Orya",
-    "en": "eng_Latn",
-}
-
-
 @dataclass(frozen=True)
 class TranslationResult:
     """Result of translating a clinical consultation to English."""
@@ -91,7 +84,11 @@ class TranslationResult:
 
 
 class ClinicalTranslator:
-    """Tiered translator: passthrough (en) -> optional NLLB-200 -> deep-translator -> glossary."""
+    """Tiered translator: passthrough (en) -> GoogleTranslator -> offline glossary.
+
+    Note: ``use_nllb`` and ``nllb_model_id`` are deprecated no-op kwargs retained
+    for backward compatibility; NLLB-200 routing is disabled.
+    """
 
     def __init__(
         self,
@@ -102,41 +99,13 @@ class ClinicalTranslator:
         self.backend = backend
         self.use_nllb = use_nllb
         self.nllb_model_id = nllb_model_id
-        self._nllb_pipeline: Any = None
-
-    def _translate_nllb(self, text: str, source_language: LanguageCode) -> str:
-        if self._nllb_pipeline is None:
-            from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
-
-            tok = AutoTokenizer.from_pretrained(self.nllb_model_id)
-            mdl = AutoModelForSeq2SeqLM.from_pretrained(self.nllb_model_id)
-            self._nllb_pipeline = (tok, mdl)
-
-        tok, mdl = self._nllb_pipeline
-        tok.src_lang = _NLLB_LANG_CODES[source_language]
-        inputs = tok(text, return_tensors="pt")
-        forced_bos_token_id = tok.convert_tokens_to_ids("eng_Latn")
-        generated = mdl.generate(
-            **inputs,
-            forced_bos_token_id=forced_bos_token_id,
-            max_new_tokens=256,
-        )
-        return str(tok.batch_decode(generated, skip_special_tokens=True)[0]).strip()
 
     def _translate_deep_translator(self, text: str, source_language: LanguageCode) -> str:
-        from deep_translator import GoogleTranslator, MyMemoryTranslator
+        from deep_translator import GoogleTranslator
 
-        try:
-            translated = GoogleTranslator(source=source_language, target="en").translate(text)
-            if translated:
-                return str(translated).strip()
-        except Exception:
-            pass
-
-        mm_source = {"hi": "hi-IN", "or": "or-IN"}.get(source_language, source_language)
-        translated = MyMemoryTranslator(source=mm_source, target="en").translate(text)
+        translated = GoogleTranslator(source=source_language, target="en").translate(text)
         if not translated:
-            raise ValueError("Empty translation returned by deep-translator")
+            raise ValueError("Empty translation returned by GoogleTranslator")
         return str(translated).strip()
 
     def _translate_glossary(self, text: str, source_language: LanguageCode) -> str:
@@ -173,18 +142,6 @@ class ClinicalTranslator:
                 source_language=lang,
                 backend="glossary",
             )
-
-        if self.backend == "nllb" or (self.backend == "auto" and self.use_nllb):
-            try:
-                return TranslationResult(
-                    original_text=text,
-                    translated_text=self._translate_nllb(text, lang),
-                    source_language=lang,
-                    backend="nllb-200",
-                )
-            except Exception:
-                if self.backend == "nllb":
-                    raise
 
         if self.backend in ("auto", "deep-translator"):
             try:

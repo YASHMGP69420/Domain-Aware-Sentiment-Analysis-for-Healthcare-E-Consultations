@@ -60,7 +60,7 @@ class ClinicalInferencePipeline:
         self.detector = LanguageDetector()
         self.translator = ClinicalTranslator(
             backend=translator_backend,
-            use_nllb=use_nllb,
+            use_nllb=False,
         )
         self.urgency_detector = UrgencyDetector()
         if sentiment_predictor is not None:
