@@ -12,7 +12,10 @@ from transformers import BertConfig, BertForSequenceClassification, BertTokenize
 
 from healthcare_sentiment.explainability import (
     SentimentExplainer,
+    get_top_word_attributions,
     merge_wordpiece_attributions,
+    render_highlighted_words_html,
+    summarize_word_attributions,
 )
 from healthcare_sentiment.models.predict import SentimentPredictor
 
@@ -119,3 +122,58 @@ def test_explain_input_validation(dummy_wordpiece_checkpoint: Path) -> None:
 
     with pytest.raises(ValueError, match="max_evals"):
         explainer.explain("metformin", max_evals=-5)
+
+
+def test_get_top_word_attributions_filters_noise_and_sorts() -> None:
+    attrs = [
+        {"word": ",", "score": 0.90},
+        {"word": "the", "score": 0.004},
+        {"word": "severe", "score": 0.45},
+        {"word": "pain", "score": 0.62},
+        {"word": "better", "score": -0.21},
+        {"word": "and", "score": 0.01},
+    ]
+
+    top = get_top_word_attributions(attrs, max_words=2, min_abs_score=0.01)
+
+    assert [item["word"] for item in top] == ["pain", "severe"]
+    assert all(item["word"] != "," for item in top)
+    assert all(item["word"] != "the" for item in top)
+
+
+def test_summarize_word_attributions_builds_plain_english_sentence() -> None:
+    attrs = [
+        {"word": "severe", "score": 0.45},
+        {"word": "pain", "score": 0.62},
+        {"word": "better", "score": -0.21},
+        {"word": "and", "score": 0.002},
+    ]
+
+    summary = summarize_word_attributions(attrs, label="Negative")
+    assert summary.startswith("Why this was rated Negative:")
+    assert "'pain'" in summary
+    assert "'severe'" in summary
+    assert "'better'" in summary
+
+    neutral_only = [{"word": "the", "score": 0.001}, {"word": ".", "score": 0.5}]
+    fallback = summarize_word_attributions(neutral_only, label="Neutral")
+    assert fallback.startswith("Why this was rated Neutral:")
+    assert "no single word dominated" in fallback
+
+
+def test_render_highlighted_words_html_escapes_and_filters_neutral() -> None:
+    attrs = [
+        {"word": "<script>alert(1)</script>", "score": 0.55},
+        {"word": "the", "score": 0.002},
+        {"word": "mild", "score": -0.30},
+    ]
+
+    rendered = render_highlighted_words_html(attrs, label="Negative <test>")
+
+    assert "<script>" not in rendered
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in rendered
+    assert "Supports Negative &lt;test&gt;" in rendered
+    assert "Opposes Negative &lt;test&gt;" in rendered
+    assert "rgba(20, 184, 166" in rendered
+    assert "rgba(239, 68, 68" in rendered
+    assert 'class="shap-token-neutral" title="score: +0.002">the</span>' in rendered

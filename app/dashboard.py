@@ -2,15 +2,23 @@
 
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 from typing import Any
 
+import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
+from matplotlib.figure import Figure
 
-from healthcare_sentiment.explainability.shap_explainer import SentimentExplainer
+from healthcare_sentiment.explainability.shap_explainer import (
+    SentimentExplainer,
+    get_top_word_attributions,
+    render_highlighted_words_html,
+    summarize_word_attributions,
+)
 from healthcare_sentiment.models.predict import SentimentPredictor
 from healthcare_sentiment.pipeline import ClinicalInferencePipeline
 
@@ -97,6 +105,53 @@ button[data-baseweb="tab"][aria-selected="true"] {
     border: 1px solid #334155;
     margin-top: 16px;
 }
+.shap-summary-card {
+    background-color: #1E293B;
+    border-left: 4px solid #14B8A6;
+    border-radius: 6px;
+    padding: 12px 16px;
+    color: #F8FAFC;
+    font-size: 0.98rem;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+.shap-highlight-box {
+    background-color: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    line-height: 2.0;
+}
+.shap-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.85rem;
+    color: #CBD5E1;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #334155;
+}
+.shap-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.shap-legend-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+}
+.shap-tokens {
+    color: #E2E8F0;
+    font-size: 0.96rem;
+}
+.shap-token-neutral {
+    color: #CBD5E1;
+    margin-right: 3px;
+}
 </style>
 """
 
@@ -161,6 +216,63 @@ def _clear_analysis_state() -> None:
     st.session_state.pop("last_analysis", None)
     st.session_state.pop("last_shap", None)
     st.session_state["confirm_clear"] = False
+
+
+def _build_top_words_chart(top_words: list[dict[str, Any]], label: str) -> Figure:
+    """Create a compact dark-themed horizontal bar chart of top SHAP word drivers."""
+    words = [str(item["word"]) for item in top_words]
+    scores = [float(item["score"]) for item in top_words]
+    colors = ["#14B8A6" if s >= 0 else "#EF4444" for s in scores]
+
+    fig_height = max(2.2, 0.4 * len(top_words))
+    fig, ax = plt.subplots(figsize=(6.5, fig_height))
+    fig.patch.set_facecolor("#0F172A")
+    ax.set_facecolor("#1E293B")
+
+    y_pos = list(range(len(words)))
+    bars = ax.barh(y_pos, scores, color=colors, height=0.62)
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(words, color="#F8FAFC", fontsize=9)
+    ax.invert_yaxis()
+    ax.axvline(0.0, color="#64748B", linewidth=1.0, linestyle="--")
+
+    max_abs = max((abs(s) for s in scores), default=0.1)
+    pad = max(0.02, 0.18 * max_abs)
+    ax.set_xlim(min(0.0, min(scores)) - pad, max(0.0, max(scores)) + pad)
+
+    for bar, score in zip(bars, scores):
+        offset = 0.015 * max_abs if score >= 0 else -0.015 * max_abs
+        ha = "left" if score >= 0 else "right"
+        ax.text(
+            score + offset,
+            bar.get_y() + bar.get_height() / 2,
+            f"{score:+.3f}",
+            va="center",
+            ha=ha,
+            color="#E2E8F0",
+            fontsize=8,
+        )
+
+    ax.set_title(
+        f"Top Contributing Words ({label})",
+        color="#F8FAFC",
+        fontsize=10,
+        fontweight="bold",
+        pad=8,
+    )
+    ax.set_xlabel(
+        f"SHAP Contribution (+ Supports {label} / - Opposes {label})",
+        color="#CBD5E1",
+        fontsize=8,
+    )
+    ax.tick_params(axis="x", colors="#CBD5E1", labelsize=8)
+    for spine in ("top", "right"):
+        ax.spines[spine].set_visible(False)
+    for spine in ("bottom", "left"):
+        ax.spines[spine].set_color("#334155")
+
+    fig.tight_layout()
+    return fig
 
 
 def _render_live_analyzer(checkpoint_path: str | None, use_nllb: bool = False) -> None:
@@ -282,8 +394,29 @@ def _render_live_analyzer(checkpoint_path: str | None, use_nllb: bool = False) -
 
     # SHAP Explainability
     st.markdown("### Token-Level SHAP Explanation")
-    if shap_result and shap_result.get("html"):
-        components.html(shap_result["html"], height=300, scrolling=True)
+    if shap_result and (shap_result.get("word_attributions") or shap_result.get("html")):
+        word_attrs = shap_result.get("word_attributions") or []
+        pred_label = str(shap_result.get("label") or sentiment.get("label", "Unknown"))
+
+        if word_attrs:
+            summary_text = summarize_word_attributions(word_attrs, pred_label)
+            st.markdown(
+                f'<div class="shap-summary-card">{html.escape(summary_text, quote=True)}</div>',
+                unsafe_allow_html=True,
+            )
+            st.markdown(
+                render_highlighted_words_html(word_attrs, pred_label),
+                unsafe_allow_html=True,
+            )
+            top_words = get_top_word_attributions(word_attrs, max_words=8)
+            if top_words:
+                fig = _build_top_words_chart(top_words, pred_label)
+                st.pyplot(fig, width="stretch")
+                plt.close(fig)
+
+        if shap_result.get("html"):
+            with st.expander("Advanced: Raw SHAP Plot", expanded=False):
+                components.html(shap_result["html"], height=300, scrolling=True)
     else:
         st.info(
             "SHAP token-level highlights require a fine-tuned BioBERT checkpoint "

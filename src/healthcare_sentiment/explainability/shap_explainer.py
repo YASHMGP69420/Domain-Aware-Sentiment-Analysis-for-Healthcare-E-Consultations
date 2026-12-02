@@ -269,4 +269,7 @@ def render_highlighted_words_html(
         "</div>"
     )
     tokens_html = " ".join(token_spans) if token_spans else "<span>No tokens available.</span>"
-    return f'<div class="shap-highlight-box">{legend_html}<div class="shap-tokens">{tokens_html}</div></div>'
+    return (
+        f'<div class="shap-highlight-box">{legend_html}'
+        f'<div class="shap-tokens">{tokens_html}</div></div>'
+    )

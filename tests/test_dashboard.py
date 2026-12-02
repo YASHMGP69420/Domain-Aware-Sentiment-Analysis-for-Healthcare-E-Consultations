@@ -19,7 +19,7 @@ class _FakeUrgency:
     is_critical: bool
     label: str
     score: float
-    matched_red_flags: list[str]
+    matched_flags: list[str]
 
 
 @dataclass(frozen=True)
@@ -51,14 +51,27 @@ class _FakePipeline:
                 is_critical=True,
                 label="Critical",
                 score=0.95,
-                matched_red_flags=["chest pain", "shortness of breath"],
+                matched_flags=["chest pain", "shortness of breath"],
             ),
         )
 
 
 class _FakeExplainer:
     def explain(self, text: str) -> dict[str, Any]:
-        return {"html": "<div><span>chest</span> <span>pain</span></div>"}
+        return {
+            "label": "Negative",
+            "word_attributions": [
+                {"word": "Severe", "score": 0.42},
+                {"word": "chest", "score": 0.35},
+                {"word": "pain", "score": 0.61},
+                {"word": "and", "score": 0.002},
+                {"word": "shortness", "score": 0.28},
+                {"word": "of", "score": -0.001},
+                {"word": "breath", "score": 0.31},
+                {"word": "stable", "score": -0.15},
+            ],
+            "html": "<div><span>chest</span> <span>pain</span></div>",
+        }
 
 
 def test_dashboard_initial_empty_state() -> None:
@@ -127,3 +140,39 @@ def test_model_benchmarks_handles_missing_json(
     assert not at.exception
     info_text = "\n".join(i.value for i in at.info)
     assert "benchmark_metrics.json" in info_text
+
+
+def test_live_analyzer_renders_simplified_shap_explanation() -> None:
+    """Live Analyzer shows plain-English summary, highlights, bar chart, and collapsed raw SHAP."""
+    at = AppTest.from_file(DASHBOARD_PATH, default_timeout=15)
+    at.run()
+    baseline_images = len(at.get("image"))
+
+    at.session_state["last_analysis"] = _FakePipeline().analyze("मुझे सीने में तेज दर्द है")
+    at.session_state["last_shap"] = _FakeExplainer().explain("Severe chest pain")
+    at.run()
+
+    assert not at.exception
+    markdown_text = "\n".join(m.value for m in at.markdown)
+    assert "Why this was rated Negative:" in markdown_text
+    assert "Supports Negative" in markdown_text
+    assert len(at.get("image")) == baseline_images + 1
+
+    raw_expander = next(e for e in at.expander if e.label == "Advanced: Raw SHAP Plot")
+    assert not raw_expander.proto.expanded
+
+
+def test_live_analyzer_handles_html_only_shap_fallback() -> None:
+    """Live Analyzer still renders collapsed raw SHAP expander when word_attributions is empty."""
+    at = AppTest.from_file(DASHBOARD_PATH, default_timeout=15)
+    at.run()
+    baseline_images = len(at.get("image"))
+
+    at.session_state["last_analysis"] = _FakePipeline().analyze("Severe chest pain")
+    at.session_state["last_shap"] = {"html": "<div><span>chest</span> <span>pain</span></div>"}
+    at.run()
+
+    assert not at.exception
+    assert len(at.get("image")) == baseline_images
+    raw_expander = next(e for e in at.expander if e.label == "Advanced: Raw SHAP Plot")
+    assert not raw_expander.proto.expanded
