@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 from pathlib import Path
@@ -13,6 +14,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 from matplotlib.figure import Figure
 
+import healthcare_sentiment.multilingual.speech as speech_module
 from healthcare_sentiment.explainability.shap_explainer import (
     SentimentExplainer,
     get_top_word_attributions,
@@ -229,6 +231,8 @@ def _clear_analysis_state() -> None:
     st.session_state["consultation_text"] = ""
     st.session_state.pop("last_analysis", None)
     st.session_state.pop("last_shap", None)
+    st.session_state.pop("live_voice_last_hash", None)
+    st.session_state.pop("live_voice_result", None)
     st.session_state["confirm_clear"] = False
 
 
@@ -304,10 +308,80 @@ def _build_top_words_chart(
     return fig
 
 
+def _render_voice_recorder(
+    target_state_key: str, key_prefix: str, lang: str = "en"
+) -> None:
+    """Render a reusable free voice-to-text recorder that populates `target_state_key`."""
+    lang_key = f"{key_prefix}_lang"
+    sync_key = f"{key_prefix}_ui_lang_sync"
+    default_lang = lang if lang in SUPPORTED_LANGUAGES else "en"
+    if st.session_state.get(sync_key) != lang:
+        st.session_state[lang_key] = default_lang
+        st.session_state[sync_key] = lang
+    elif lang_key not in st.session_state:
+        st.session_state[lang_key] = default_lang
+
+    last_hash_key = f"{key_prefix}_last_hash"
+    result_key = f"{key_prefix}_result"
+
+    with st.container(border=True):
+        st.caption(t("voice_section_label", lang))
+        col_lang, col_audio = st.columns([1, 2], vertical_alignment="bottom")
+        with col_lang:
+            spoken_lang = st.selectbox(
+                t("voice_language_label", lang),
+                options=list(SUPPORTED_LANGUAGES),
+                key=lang_key,
+                format_func=lambda code: translate_label(code, lang),
+            )
+        with col_audio:
+            audio_file = st.audio_input(
+                t("voice_audio_input_label", lang),
+                key=f"{key_prefix}_audio",
+                sample_rate=16000,
+                width="stretch",
+            )
+
+        if audio_file is None:
+            st.session_state[last_hash_key] = None
+            st.session_state.pop(result_key, None)
+        else:
+            wav_bytes = audio_file.getvalue()
+            audio_hash = hashlib.sha256(wav_bytes).hexdigest()
+            if audio_hash != st.session_state.get(last_hash_key):
+                with st.spinner(t("voice_transcribing_spinner", lang)):
+                    transcription = speech_module.transcribe_audio(
+                        wav_bytes,
+                        language=spoken_lang,
+                    )
+                st.session_state[last_hash_key] = audio_hash
+                st.session_state[result_key] = transcription
+                if transcription.status == "ok" and transcription.text:
+                    st.session_state[target_state_key] = transcription.text
+
+        voice_result = st.session_state.get(result_key)
+        if voice_result is not None:
+            if voice_result.status == "ok":
+                st.success(t("voice_success_status", lang, backend=voice_result.backend))
+            elif voice_result.status == "empty":
+                st.warning(t("voice_empty_warning", lang))
+            elif voice_result.status == "unintelligible":
+                st.warning(t("voice_unintelligible_warning", lang))
+            elif voice_result.status == "offline_unavailable":
+                st.warning(t("voice_offline_unavailable_warning", lang))
+            else:
+                st.error(t("voice_error_warning", lang))
+
+
 def _render_live_analyzer(
     checkpoint_path: str | None, lang: str = "en"
 ) -> None:
     st.subheader(t("live_subheader", lang))
+    _render_voice_recorder(
+        target_state_key="consultation_text",
+        key_prefix="live_voice",
+        lang=lang,
+    )
     st.text_area(
         t("message_input_label", lang),
         key="consultation_text",

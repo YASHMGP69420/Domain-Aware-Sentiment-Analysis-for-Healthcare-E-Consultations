@@ -162,6 +162,28 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "lang_en": "English (en)",
         "lang_hi": "Hindi (hi)",
         "lang_or": "Odia (or)",
+        "voice_section_label": "Voice Input (Free Speech-to-Text)",
+        "voice_language_label": "Spoken Language",
+        "voice_audio_input_label": "Record symptom or feedback message (microphone)",
+        "voice_transcribing_spinner": "Transcribing recorded voice message...",
+        "voice_success_status": (
+            "Voice transcribed via `{backend}`. Review or edit the message below before checking."
+        ),
+        "voice_empty_warning": (
+            "No audio was detected in the recording. Please try speaking again "
+            "or type your message."
+        ),
+        "voice_unintelligible_warning": (
+            "Could not understand the speech clearly. Please speak closer to the mic "
+            "or edit the text below."
+        ),
+        "voice_offline_unavailable_warning": (
+            "Online speech recognition is unreachable and offline faster-whisper is not installed. "
+            "Please type your message below or install faster-whisper for offline voice input."
+        ),
+        "voice_error_warning": (
+            "Unable to transcribe the audio recording. Please try again or type your message below."
+        ),
     },
     "hi": {
         "page_title": "रोगी संदेश जांचकर्ता (क्लिनिकल भावना एवं तात्कालिकता डैशबोर्ड)",
@@ -309,6 +331,27 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "lang_en": "अंग्रेज़ी (en)",
         "lang_hi": "हिन्दी (hi)",
         "lang_or": "उड़िया (or)",
+        "voice_section_label": "वॉइस इनपुट (निःशुल्क स्पीच-टू-टेक्स्ट)",
+        "voice_language_label": "बोली जाने वाली भाषा",
+        "voice_audio_input_label": "लक्षण या फ़ीडबैक संदेश रिकॉर्ड करें (माइक्रोफ़ोन)",
+        "voice_transcribing_spinner": "रिकॉर्ड किए गए वॉइस संदेश को टेक्स्ट में बदला जा रहा है...",
+        "voice_success_status": (
+            "`{backend}` के माध्यम से आवाज़ को टेक्स्ट में बदला गया। "
+            "जांच से पहले नीचे संदेश की समीक्षा या संपादन करें।"
+        ),
+        "voice_empty_warning": (
+            "रिकॉर्डिंग में कोई आवाज़ नहीं मिली। कृपया फिर से बोलें या अपना संदेश टाइप करें।"
+        ),
+        "voice_unintelligible_warning": (
+            "बोली गई बात स्पष्ट रूप से समझ नहीं आई। कृपया माइक के पास बोलें या नीचे टेक्स्ट संपादित करें।"
+        ),
+        "voice_offline_unavailable_warning": (
+            "ऑनलाइन स्पीच पहचान उपलब्ध नहीं है और ऑफ़लाइन faster-whisper इंस्टॉल नहीं है। "
+            "कृपया नीचे अपना संदेश टाइप करें या ऑफ़लाइन वॉइस इनपुट के लिए faster-whisper इंस्टॉल करें।"
+        ),
+        "voice_error_warning": (
+            "ऑडियो रिकॉर्डिंग को टेक्स्ट में बदलने में असमर्थ। कृपया पुनः प्रयास करें या नीचे संदेश टाइप करें।"
+        ),
     },
     "or": {
         "page_title": "ରୋଗୀ ସନ୍ଦେଶ ଯାଞ୍ଚକାରୀ (କ୍ଲିନିକାଲ୍ ଭାବନା ଏବଂ ଜରୁରୀକାଳୀନ ଡ୍ୟାଶବୋର୍ଡ)",
@@ -456,6 +499,26 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "lang_en": "ଇଂରାଜୀ (en)",
         "lang_hi": "ହିନ୍ଦୀ (hi)",
         "lang_or": "ଓଡ଼ିଆ (or)",
+        "voice_section_label": "ଭଏସ୍ ଇନପୁଟ୍ (ମାଗଣା ସ୍ପିଚ୍-ଟୁ-ଟେକ୍ସଟ୍)",
+        "voice_language_label": "କଥିତ ଭାଷା",
+        "voice_audio_input_label": "ଲକ୍ଷଣ କିମ୍ବା ମତାମତ ସନ୍ଦେଶ ରେକର୍ଡ କରନ୍ତୁ (ମାଇକ୍ରୋଫୋନ୍)",
+        "voice_transcribing_spinner": "ରେକର୍ଡ ହୋଇଥିବା ଭଏସ୍ ସନ୍ଦେଶକୁ ଲେଖାରେ ପରିଣତ କରାଯାଉଛି...",
+        "voice_success_status": (
+            "`{backend}` ମାଧ୍ୟମରେ ଭଏସ୍ ଟ୍ରାନ୍ସକ୍ରାଇବ୍ ହୋଇଛି। ଯାଞ୍ଚ କରିବା ପୂର୍ବରୁ ତଳେ ସନ୍ଦେଶ ସମୀକ୍ଷା କିମ୍ବା ସଂଶୋଧନ କରନ୍ତୁ।"
+        ),
+        "voice_empty_warning": (
+            "ରେକର୍ଡିଂରେ କୌଣସି ଶବ୍ଦ ଚିହ୍ନଟ ହେଲା ନାହିଁ। ଦୟାକରି ପୁଣି କୁହନ୍ତୁ କିମ୍ବା ଆପଣଙ୍କ ସନ୍ଦେଶ ଟାଇପ୍ କରନ୍ତୁ।"
+        ),
+        "voice_unintelligible_warning": (
+            "କଥା ସ୍ପଷ୍ଟ ଭାବରେ ବୁଝିହେଲା ନାହିଁ। ଦୟାକରି ମାଇକ୍ ନିକଟରେ କୁହନ୍ତୁ କିମ୍ବା ତଳେ ଲେଖା ସଂଶୋଧନ କରନ୍ତୁ।"
+        ),
+        "voice_offline_unavailable_warning": (
+            "ଅନଲାଇନ୍ ସ୍ପିଚ୍ ଚିହ୍ନଟ ଉପଲବ୍ଧ ନାହିଁ ଏବଂ ଅଫଲାଇନ୍ faster-whisper ଇନଷ୍ଟଲ୍ ହୋଇନାହିଁ। "
+            "ଦୟାକରି ତଳେ ସନ୍ଦେଶ ଟାଇପ୍ କରନ୍ତୁ କିମ୍ବା ଅଫଲାଇନ୍ ଭଏସ୍ ଇନପୁଟ୍ ପାଇଁ faster-whisper ଇନଷ୍ଟଲ୍ କରନ୍ତୁ।"
+        ),
+        "voice_error_warning": (
+            "ଅଡିଓ ରେକର୍ଡିଂକୁ ଲେଖାରେ ପରିଣତ କରିବାରେ ଅସମର୍ଥ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ କିମ୍ବା ତଳେ ସନ୍ଦେଶ ଟାଇପ୍ କରନ୍ତୁ।"
+        ),
     },
 }
 
