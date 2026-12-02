@@ -131,13 +131,13 @@ def _meaningful_threshold(
     return max(min_abs_score, 0.08 * max(scores))
 
 
-def _format_word_list(words: list[str]) -> str:
+def _format_word_list(words: list[str], conjunction: str = "and") -> str:
     quoted = [f"'{w}'" for w in words]
     if len(quoted) == 1:
         return quoted[0]
     if len(quoted) == 2:
-        return f"{quoted[0]} and {quoted[1]}"
-    return f"{', '.join(quoted[:-1])}, and {quoted[-1]}"
+        return f"{quoted[0]} {conjunction} {quoted[1]}"
+    return f"{', '.join(quoted[:-1])}, {conjunction} {quoted[-1]}"
 
 
 def get_top_word_attributions(
@@ -159,13 +159,37 @@ def get_top_word_attributions(
     return filtered[:max_words]
 
 
+_DEFAULT_SUMMARY_TEMPLATES: dict[str, str] = {
+    "no_dominant": (
+        "Why this was rated {label}: no single word dominated; "
+        "the prediction reflects the overall phrasing."
+    ),
+    "both": "Why this was rated {label}: driven by {supporting} (partially offset by {opposing}).",
+    "supporting_only": "Why this was rated {label}: driven by {supporting}.",
+    "opposing_only": (
+        "Why this was rated {label}: overall phrasing leaned {label} "
+        "despite {opposing} pushing against it."
+    ),
+}
+
+_DEFAULT_LEGEND_LABELS: dict[str, str] = {
+    "supports": "Supports {label}",
+    "opposes": "Opposes {label}",
+    "neutral": "Neutral / low impact",
+    "no_tokens": "No tokens available.",
+}
+
+
 def summarize_word_attributions(
     word_attributions: list[dict[str, Any]],
     label: str,
     top_k: int = 3,
     min_abs_score: float = 0.01,
+    templates: dict[str, str] | None = None,
+    conjunction: str = "and",
 ) -> str:
-    """Build a 1-line plain-English takeaway explaining why the text received its label."""
+    """Build a 1-line plain-language takeaway explaining why the text received its label."""
+    active_templates = {**_DEFAULT_SUMMARY_TEMPLATES, **(templates or {})}
     threshold = _meaningful_threshold(word_attributions, min_abs_score)
     meaningful = [
         {"word": str(item.get("word", "")), "score": float(item.get("score", 0.0))}
@@ -174,10 +198,7 @@ def summarize_word_attributions(
         and abs(float(item.get("score", 0.0))) >= threshold
     ]
     if not meaningful:
-        return (
-            f"Why this was rated {label}: no single word dominated; "
-            "the prediction reflects the overall phrasing."
-        )
+        return active_templates["no_dominant"].format(label=label)
 
     supporting = sorted(
         (item for item in meaningful if item["score"] > 0),
@@ -191,26 +212,31 @@ def summarize_word_attributions(
     )[:2]
 
     if supporting and opposing:
-        sup_text = _format_word_list([item["word"] for item in supporting])
-        opp_text = _format_word_list([item["word"] for item in opposing])
-        return f"Why this was rated {label}: driven by {sup_text} (partially offset by {opp_text})."
+        sup_text = _format_word_list([item["word"] for item in supporting], conjunction=conjunction)
+        opp_text = _format_word_list([item["word"] for item in opposing], conjunction=conjunction)
+        return active_templates["both"].format(
+            label=label, supporting=sup_text, opposing=opp_text
+        )
     if supporting:
-        sup_text = _format_word_list([item["word"] for item in supporting])
-        return f"Why this was rated {label}: driven by {sup_text}."
-    opp_text = _format_word_list([item["word"] for item in opposing])
-    return (
-        f"Why this was rated {label}: overall phrasing leaned {label} "
-        f"despite {opp_text} pushing against it."
-    )
+        sup_text = _format_word_list([item["word"] for item in supporting], conjunction=conjunction)
+        return active_templates["supporting_only"].format(label=label, supporting=sup_text)
+    opp_text = _format_word_list([item["word"] for item in opposing], conjunction=conjunction)
+    return active_templates["opposing_only"].format(label=label, opposing=opp_text)
 
 
 def render_highlighted_words_html(
     word_attributions: list[dict[str, Any]],
     label: str,
     min_abs_score: float = 0.01,
+    legend_labels: dict[str, str] | None = None,
 ) -> str:
     """Render XSS-safe inline whole-word highlights with a concise Supports/Opposes legend."""
-    safe_label = html.escape(str(label), quote=True)
+    active_legend = {**_DEFAULT_LEGEND_LABELS, **(legend_labels or {})}
+    raw_label = str(label)
+    supports_text = html.escape(active_legend["supports"].format(label=raw_label), quote=True)
+    opposes_text = html.escape(active_legend["opposes"].format(label=raw_label), quote=True)
+    neutral_text = html.escape(active_legend["neutral"], quote=True)
+    no_tokens_text = html.escape(active_legend["no_tokens"], quote=True)
     threshold = _meaningful_threshold(word_attributions, min_abs_score)
     max_abs = max(
         (
@@ -256,19 +282,19 @@ def render_highlighted_words_html(
         '<div class="shap-legend">'
         '<span class="shap-legend-item">'
         '<span class="shap-legend-swatch" style="background-color: #14B8A6;"></span>'
-        f"Supports {safe_label}"
+        f"{supports_text}"
         "</span>"
         '<span class="shap-legend-item">'
         '<span class="shap-legend-swatch" style="background-color: #EF4444;"></span>'
-        f"Opposes {safe_label}"
+        f"{opposes_text}"
         "</span>"
         '<span class="shap-legend-item">'
         '<span class="shap-legend-swatch" style="background-color: #475569;"></span>'
-        "Neutral / low impact"
+        f"{neutral_text}"
         "</span>"
         "</div>"
     )
-    tokens_html = " ".join(token_spans) if token_spans else "<span>No tokens available.</span>"
+    tokens_html = " ".join(token_spans) if token_spans else f"<span>{no_tokens_text}</span>"
     return (
         f'<div class="shap-highlight-box">{legend_html}'
         f'<div class="shap-tokens">{tokens_html}</div></div>'

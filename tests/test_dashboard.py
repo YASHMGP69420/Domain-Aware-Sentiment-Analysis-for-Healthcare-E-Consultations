@@ -217,3 +217,55 @@ def test_live_analyzer_displays_calibrated_symptom_sentiment_and_routine_triage(
     assert "Symptoms Mentioned (Matched Clinical Cues): fever" in markdown_text
     assert "Message Tone (Predicted Sentiment): **Negative**" in markdown_text
     assert "Adjusted from Neutral to Negative" in caption_text
+
+
+def test_dashboard_language_selector_switches_to_hindi() -> None:
+    """Selecting Hindi in the sidebar translates all dashboard UI sections offline."""
+    at = AppTest.from_file(DASHBOARD_PATH, default_timeout=15)
+    at.run()
+
+    ui_lang_select = next(s for s in at.selectbox if s.key == "ui_language")
+    ui_lang_select.select("hi").run()
+
+    at.session_state["last_analysis"] = _FakePipeline().analyze("मुझे सीने में तेज दर्द है")
+    at.session_state["last_shap"] = _FakeExplainer().explain("Severe chest pain")
+    at.run()
+
+    assert not at.exception
+    title_text = "\n".join(ti.value for ti in at.title)
+    subheader_text = "\n".join(sh.value for sh in at.subheader)
+    markdown_text = "\n".join(m.value for m in at.markdown)
+
+    assert "रोगी संदेश जांचकर्ता" in title_text
+    assert "सेटिंग्स (क्लिनिकल कार्यक्षेत्र)" in title_text
+    assert "उदाहरण संदेश देखें (नमूना ई-परामर्श एक्सप्लोरर)" in subheader_text
+    assert "हमारे AI मॉडल की तुलना (3-मॉडल बेंचमार्क तुलना)" in subheader_text
+    assert "तत्काल ध्यान आवश्यक (गंभीर ट्राइएज)" in markdown_text
+    assert "इसे नकारात्मक क्यों आंका गया:" in markdown_text
+    assert "नकारात्मक का समर्थन करता है" in markdown_text
+
+
+def test_dashboard_language_selector_switches_to_odia() -> None:
+    """Selecting Odia in the sidebar translates all dashboard UI sections offline."""
+    at = AppTest.from_file(DASHBOARD_PATH, default_timeout=15)
+    at.run()
+
+    ui_lang_select = next(s for s in at.selectbox if s.key == "ui_language")
+    ui_lang_select.select("or").run()
+
+    at.session_state["last_analysis"] = _FakePipeline().analyze("ମୋର ଛାତିରେ ପ୍ରବଳ ଯନ୍ତ୍ରଣା ହେଉଛି")
+    at.session_state["last_shap"] = _FakeExplainer().explain("Severe chest pain")
+    at.run()
+
+    assert not at.exception
+    title_text = "\n".join(ti.value for ti in at.title)
+    subheader_text = "\n".join(sh.value for sh in at.subheader)
+    markdown_text = "\n".join(m.value for m in at.markdown)
+
+    assert "ରୋଗୀ ସନ୍ଦେଶ ଯାଞ୍ଚକାରୀ" in title_text
+    assert "ସେଟିଂସ୍ (କ୍ଲିନିକାଲ୍ କାର୍ଯ୍ୟକ୍ଷେତ୍ର)" in title_text
+    assert "ଉଦାହରଣ ସନ୍ଦେଶ ଦେଖନ୍ତୁ (ନମୁନା ଇ-ପରାମର୍ଶ ଏକ୍ସପ୍ଲୋରର୍)" in subheader_text
+    assert "ଆମ AI ମଡେଲଗୁଡ଼ିକର ତୁଳନା (3-ମଡେଲ୍ ବେଞ୍ଚମାର୍କ ତୁଳନା)" in subheader_text
+    assert "ତୁରନ୍ତ ଧ୍ୟାନ ଆବଶ୍ୟକ (ଗୁରୁତର ଟ୍ରାଇଏଜ୍)" in markdown_text
+    assert "ଏହାକୁ ନକାରାତ୍ମକ କାହିଁକି ମୂଲ୍ୟାଙ୍କନ କରାଗଲା:" in markdown_text
+    assert "ନକାରାତ୍ମକ କୁ ସମର୍ଥନ କରେ" in markdown_text
