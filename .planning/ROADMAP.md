@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: BioBERT Sentiment & Evaluation** - Fine-tuning, evaluation metrics/plots, and checkpoint inference for binary and 3-class BioBERT (completed 2026-12-01)
 - [x] **Phase 3: SHAP Token-Level Explainability** - Word-level SHAP attributions (`PartitionExplainer`) with subword merging and CPU `max_evals` tuning (completed 2026-12-01)
 - [x] **Phase 4: Multi-Model Benchmark Comparison** - Side-by-side 3-class evaluation of BioBERT, Bio_ClinicalBERT, and RoBERTa-base with exported metrics and plots (completed 2026-12-01)
-- [ ] **Phase 5: Clinical Urgency & Multilingual Inference** - Independent Critical/Non-Critical urgency triage (negation/temporal guards, >128-token chunking) and EN/HI/OR Translate-then-Explain routing
+- [x] **Phase 5: Clinical Urgency & Multilingual Inference** - Independent Critical/Non-Critical urgency triage (negation/temporal guards, >128-token chunking) and EN/HI/OR Translate-then-Explain routing (completed 2026-12-02)
 - [ ] **Phase 6: Interactive Clinical Dashboard** - Streamlit web app for real-time EN/HI/OR analysis, urgency alerts, SHAP highlights, sample explorer, and benchmark inspection
 
 ## Phase Details
@@ -81,7 +81,7 @@ Plans:
   2. System applies negation/temporal guards and head+tail >128-token chunking so negated symptoms do not false-trigger and late-appearing red flags are not truncated
   3. System detects English, Hindi (`\u0900-\u097F`), and Odia (`\u0B00-\u0B7F`) inputs using Unicode pre-filtering and `lingua-language-detector`
   4. System translates Hindi and Odia inputs to English (via NLLB-200 / `deep-translator` + clinical glossary fallback) while preserving both original and translated text for BioBERT and SHAP
-**Plans**: 2/2 plans executed
+**Plans**: 2/2 plans complete
 - [x] 05-01-PLAN.md
 - [x] 05-02-PLAN.md
 
@@ -108,5 +108,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 2. BioBERT Sentiment & Evaluation | 2/2 | Complete    | 2026-12-01 |
 | 3. SHAP Token-Level Explainability | 1/1 | Complete    | 2026-12-01 |
 | 4. Multi-Model Benchmark Comparison | 1/1 | Complete    | 2026-12-01 |
-| 5. Clinical Urgency & Multilingual Inference | 2/2 | In Progress | - |
+| 5. Clinical Urgency & Multilingual Inference | 2/2 | Complete    | 2026-12-02 |
 | 6. Interactive Clinical Dashboard | 0/TBD | Not started | - |
