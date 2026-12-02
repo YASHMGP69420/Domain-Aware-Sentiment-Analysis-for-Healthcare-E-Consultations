@@ -81,7 +81,7 @@ def test_dashboard_initial_empty_state() -> None:
 
     assert not at.exception
     markdown_text = "\n".join(m.value for m in at.markdown)
-    assert "No consultation analyzed yet" in markdown_text
+    assert "No message checked yet" in markdown_text
 
 
 def test_live_analyzer_with_mocked_pipeline_and_explainer(
@@ -101,12 +101,14 @@ def test_live_analyzer_with_mocked_pipeline_and_explainer(
     at.checkbox[0].set_value(False).run()
     at.text_input[0].set_value("").run()
     at.text_area[0].set_value("मुझे सीने में तेज दर्द है").run()
-    analyze_btn = next(b for b in at.button if b.label == "Analyze Consultation")
+    analyze_btn = next(
+        b for b in at.button if b.label == "Check Message (Analyze Consultation)"
+    )
     analyze_btn.click().run()
 
     assert not at.exception
     markdown_text = "\n".join(m.value for m in at.markdown)
-    assert "CRITICAL URGENCY ALERT" in markdown_text
+    assert "Urgent Attention Needed (Critical Triage)" in markdown_text
     assert "English Translation" in markdown_text
 
 
@@ -158,7 +160,9 @@ def test_live_analyzer_renders_simplified_shap_explanation() -> None:
     assert "Supports Negative" in markdown_text
     assert len(at.get("image")) == baseline_images + 1
 
-    raw_expander = next(e for e in at.expander if e.label == "Advanced: Raw SHAP Plot")
+    raw_expander = next(
+        e for e in at.expander if e.label == "Technical View (Advanced: Raw SHAP Plot)"
+    )
     assert not raw_expander.proto.expanded
 
 
@@ -174,5 +178,42 @@ def test_live_analyzer_handles_html_only_shap_fallback() -> None:
 
     assert not at.exception
     assert len(at.get("image")) == baseline_images
-    raw_expander = next(e for e in at.expander if e.label == "Advanced: Raw SHAP Plot")
+    raw_expander = next(
+        e for e in at.expander if e.label == "Technical View (Advanced: Raw SHAP Plot)"
+    )
     assert not raw_expander.proto.expanded
+
+
+def test_live_analyzer_displays_calibrated_symptom_sentiment_and_routine_triage() -> None:
+    """Calibrated symptom result renders routine triage, Negative tone, and calibration note."""
+    at = AppTest.from_file(DASHBOARD_PATH, default_timeout=15)
+    at.run()
+
+    at.session_state["last_analysis"] = _FakeResult(
+        original_text="I have fever",
+        translated_text="I have fever",
+        source_language="en",
+        translation_backend="identity",
+        sentiment={
+            "label": "Negative",
+            "raw_label": "Neutral",
+            "calibrated": True,
+            "probabilities": {"Negative": 0.25, "Neutral": 0.60, "Positive": 0.15},
+        },
+        urgency=_FakeUrgency(
+            is_critical=False,
+            label="Non-Critical",
+            score=0.25,
+            matched_flags=["fever"],
+        ),
+    )
+    at.session_state["last_shap"] = None
+    at.run()
+
+    assert not at.exception
+    markdown_text = "\n".join(m.value for m in at.markdown)
+    caption_text = "\n".join(c.value for c in at.caption)
+    assert "Needs Routine Attention (Non-Critical Triage)" in markdown_text
+    assert "Symptoms Mentioned (Matched Clinical Cues): fever" in markdown_text
+    assert "Message Tone (Predicted Sentiment): **Negative**" in markdown_text
+    assert "Adjusted from Neutral to Negative" in caption_text

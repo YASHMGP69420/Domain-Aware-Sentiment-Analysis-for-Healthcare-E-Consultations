@@ -276,25 +276,25 @@ def _build_top_words_chart(top_words: list[dict[str, Any]], label: str) -> Figur
 
 
 def _render_live_analyzer(checkpoint_path: str | None, use_nllb: bool = False) -> None:
-    st.subheader("Live Consultation Analyzer")
+    st.subheader("Check a Patient Message (Live Consultation Analyzer)")
     st.text_area(
-        "Patient E-Consultation Text (English, Hindi, or Odia)",
+        "Patient Message — English, Hindi, or Odia (Patient E-Consultation Text)",
         key="consultation_text",
         height=140,
-        placeholder="Paste an English, Hindi, or Odia e-consultation...",
+        placeholder="Type or paste a patient message in English, Hindi, or Odia...",
     )
 
     col_analyze, col_clear = st.columns([2, 1])
     with col_analyze:
         analyze_clicked = st.button(
-            "Analyze Consultation", type="primary", width="stretch"
+            "Check Message (Analyze Consultation)", type="primary", width="stretch"
         )
     with col_clear:
         if st.button("Clear Results", type="secondary", width="stretch"):
             st.session_state["confirm_clear"] = True
 
     if st.session_state.get("confirm_clear", False):
-        st.warning("Clear Results: Clear the current consultation text and analysis output?")
+        st.warning("Clear Results: Clear the current message text and analysis results?")
         c1, c2 = st.columns(2)
         with c1:
             if st.button("Confirm Clear", key="confirm_clear_yes"):
@@ -308,10 +308,12 @@ def _render_live_analyzer(checkpoint_path: str | None, use_nllb: bool = False) -
     if analyze_clicked:
         text = st.session_state.get("consultation_text", "").strip()
         if not text:
-            st.warning("Please enter an e-consultation text before running analysis.")
+            st.warning("Please enter a patient message before running the check.")
         else:
             try:
-                with st.spinner("Analyzing sentiment, urgency, and SHAP attributions..."):
+                with st.spinner(
+                    "Checking message tone, urgency, and word explanations (SHAP)..."
+                ):
                     pipeline = load_pipeline(checkpoint_path, use_nllb=use_nllb)
                     result = pipeline.analyze(text)
                     explainer = load_explainer(checkpoint_path)
@@ -331,9 +333,10 @@ def _render_live_analyzer(checkpoint_path: str | None, use_nllb: bool = False) -
         st.markdown(
             """
             <div class="empty-state-card">
-                <h3>No consultation analyzed yet</h3>
-                <p>Paste an English, Hindi, or Odia e-consultation above or select a sample case,
-                then click Analyze Consultation.</p>
+                <h3>No message checked yet</h3>
+                <p>Type or paste a patient message in English, Hindi, or Odia above—or pick one
+                from <strong>Try Example Messages</strong>—then click
+                <strong>Check Message (Analyze Consultation)</strong>.</p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -343,12 +346,13 @@ def _render_live_analyzer(checkpoint_path: str | None, use_nllb: bool = False) -
     # Language & Translation
     lang_label = LANGUAGE_LABELS.get(result.source_language, result.source_language)
     st.caption(
-        f"Detected Language: **{lang_label}** | Translation Backend: `{result.translation_backend}`"
+        f"Language Detected (Detected Language): **{lang_label}** | "
+        f"Translation Method (Translation Backend): `{result.translation_backend}`"
     )
     if result.source_language != "en":
         orig_col, trans_col = st.columns(2)
         with orig_col:
-            st.markdown("**Original Text**")
+            st.markdown("**Original Message (Original Text)**")
             st.info(result.original_text)
         with trans_col:
             st.markdown("**English Translation**")
@@ -357,22 +361,31 @@ def _render_live_analyzer(checkpoint_path: str | None, use_nllb: bool = False) -
     # Urgency Banner
     urgency = result.urgency
     if urgency.label == "Critical":
+        flags_text = ", ".join(urgency.matched_flags) or "None"
         st.markdown(
             f"""
             <div class="urgency-critical">
-                <strong>CRITICAL URGENCY ALERT</strong> — Label: {urgency.label}
-                (Score: {urgency.score:.2f})<br/>
-                Matched Red Flags: {", ".join(urgency.matched_flags) or "None"}
+                <strong>Urgent Attention Needed (Critical Triage)</strong> —
+                Urgency Level (Label): {urgency.label}
+                (Urgency Score: {urgency.score:.2f})<br/>
+                Warning Signs Found (Matched Red Flags): {flags_text}
             </div>
             """,
             unsafe_allow_html=True,
         )
     else:
+        cues_html = ""
+        if urgency.matched_flags:
+            cues_html = (
+                "<br/>Symptoms Mentioned (Matched Clinical Cues): "
+                f"{', '.join(urgency.matched_flags)}"
+            )
         st.markdown(
             f"""
             <div class="urgency-normal">
-                <strong>Non-Critical Triage</strong> — Label: {urgency.label}
-                (Score: {urgency.score:.2f})
+                <strong>Needs Routine Attention (Non-Critical Triage)</strong> —
+                Urgency Level (Label): {urgency.label}
+                (Urgency Score: {urgency.score:.2f}){cues_html}
             </div>
             """,
             unsafe_allow_html=True,
@@ -381,19 +394,27 @@ def _render_live_analyzer(checkpoint_path: str | None, use_nllb: bool = False) -
     # Sentiment & Confidence
     sentiment = result.sentiment or {}
     if sentiment:
-        st.markdown(f"### Predicted Sentiment: **{sentiment.get('label', 'Unknown')}**")
+        sentiment_label = sentiment.get("label", "Unknown")
+        st.markdown(f"### Message Tone (Predicted Sentiment): **{sentiment_label}**")
+        if sentiment.get("calibrated"):
+            st.caption(
+                "Note: Adjusted from Neutral to Negative because active symptom cues were "
+                "detected; raw model confidence scores are preserved below."
+            )
         probs = sentiment.get("probabilities", {})
+        if probs:
+            st.caption("Confidence Breakdown (Class Probabilities)")
         for label_name, prob in probs.items():
             st.write(f"{label_name}: {prob:.1%}")
             st.progress(min(max(float(prob), 0.0), 1.0))
     else:
         st.info(
-            "No fine-tuned BioBERT checkpoint found on disk; urgency triage and multilingual "
-            "translation completed using offline clinical rules."
+            "No saved AI model (BioBERT checkpoint) was found on disk; urgency screening and "
+            "translation ran using built-in offline clinical rules."
         )
 
     # SHAP Explainability
-    st.markdown("### Token-Level SHAP Explanation")
+    st.markdown("### Why This Result Was Given (Token-Level SHAP Explanation)")
     if shap_result and (shap_result.get("word_attributions") or shap_result.get("html")):
         word_attrs = shap_result.get("word_attributions") or []
         pred_label = str(shap_result.get("label") or sentiment.get("label", "Unknown"))
@@ -415,17 +436,17 @@ def _render_live_analyzer(checkpoint_path: str | None, use_nllb: bool = False) -
                 plt.close(fig)
 
         if shap_result.get("html"):
-            with st.expander("Advanced: Raw SHAP Plot", expanded=False):
+            with st.expander("Technical View (Advanced: Raw SHAP Plot)", expanded=False):
                 components.html(shap_result["html"], height=300, scrolling=True)
     else:
         st.info(
-            "SHAP token-level highlights require a fine-tuned BioBERT checkpoint "
-            f"at `{DEFAULT_CHECKPOINT_DIR}`."
+            "Word-level explanations (SHAP token highlights) require a saved AI model "
+            f"(fine-tuned BioBERT checkpoint) at `{DEFAULT_CHECKPOINT_DIR}`."
         )
 
 
 def _render_sample_explorer() -> None:
-    st.subheader("Sample E-Consultation Explorer")
+    st.subheader("Try Example Messages (Sample E-Consultation Explorer)")
     df = load_samples()
     if df.empty:
         st.info("No sample consultations found at `data/sample/sample_consultations.csv`.")
@@ -438,14 +459,16 @@ def _render_sample_explorer() -> None:
         )
     with f2:
         sent_filter = st.selectbox(
-            "Sentiment", ["All"] + sorted(df["sentiment_label"].dropna().unique().tolist())
+            "Message Tone (Sentiment)",
+            ["All"] + sorted(df["sentiment_label"].dropna().unique().tolist()),
         )
     with f3:
         urg_filter = st.selectbox(
-            "Urgency", ["All"] + sorted(df["urgency_label"].dropna().unique().tolist())
+            "Urgency Level (Urgency)",
+            ["All"] + sorted(df["urgency_label"].dropna().unique().tolist()),
         )
     with f4:
-        search_query = st.text_input("Search text", "")
+        search_query = st.text_input("Search message text (Search text)", "")
 
     filtered = df.copy()
     if lang_filter != "All":
@@ -476,30 +499,31 @@ def _render_sample_explorer() -> None:
         for _, row in filtered.iterrows()
     }
     selected_label = st.selectbox(
-        "Select a sample case to load into Live Analyzer", list(sample_options.keys())
+        "Pick an example message to test (Select a sample case to load into Live Analyzer)",
+        list(sample_options.keys()),
     )
     def _load_sample_into_analyzer(sample_text: str) -> None:
         st.session_state["consultation_text"] = sample_text
 
     if st.button(
-        "Load Selected Sample into Live Analyzer",
+        "Use Selected Example (Load Selected Sample into Live Analyzer)",
         key="load_sample_btn",
         on_click=_load_sample_into_analyzer,
         args=(sample_options[selected_label],),
     ):
         st.success(
-            "Loaded into Live Analyzer! Switch to the Live Analyzer tab and click "
-            "Analyze Consultation."
+            "Loaded! Switch to the Check a Message (Live Analyzer) tab and click "
+            "Check Message (Analyze Consultation)."
         )
 
 
 def _render_model_benchmarks() -> None:
-    st.subheader("3-Model Benchmark Comparison")
+    st.subheader("How Our AI Models Compare (3-Model Benchmark Comparison)")
     benchmarks = load_benchmarks()
     if benchmarks is None:
         st.info(
-            "Benchmark metrics (`reports/benchmark_metrics.json`) have not been generated yet. "
-            "Run `python scripts/run_benchmark.py` to compute BioBERT, Bio_ClinicalBERT, and "
+            "Model comparison metrics (`reports/benchmark_metrics.json`) have not been generated "
+            "yet. Run `python scripts/run_benchmark.py` to compute BioBERT, Bio_ClinicalBERT, and "
             "RoBERTa-base metrics and plots."
         )
         return
@@ -517,16 +541,22 @@ def _render_model_benchmarks() -> None:
     with c1:
         if ROC_PLOT_PATH.exists():
             st.image(
-                str(ROC_PLOT_PATH), caption="Overlaid ROC-AUC Curves", width="stretch"
+                str(ROC_PLOT_PATH),
+                caption="Accuracy vs. False Alarms (Overlaid ROC-AUC Curves)",
+                width="stretch",
             )
     with c2:
         if CM_PLOT_PATH.exists():
-            st.image(str(CM_PLOT_PATH), caption="Confusion Matrices", width="stretch")
+            st.image(
+                str(CM_PLOT_PATH),
+                caption="Prediction Breakdown (Confusion Matrices)",
+                width="stretch",
+            )
 
 
 def main() -> None:
     st.set_page_config(
-        page_title="Clinical Sentiment & Urgency Dashboard",
+        page_title="Patient Message Checker (Clinical Sentiment & Urgency Dashboard)",
         page_icon="🏥",
         layout="wide",
     )
@@ -536,19 +566,22 @@ def main() -> None:
         st.session_state["consultation_text"] = ""
 
     with st.sidebar:
-        st.title("Clinical Workspace")
+        st.title("Settings (Clinical Workspace)")
         checkpoint_input = st.text_input(
-            "Model Checkpoint Directory",
+            "Saved AI Model Folder (Model Checkpoint Directory)",
             value=str(DEFAULT_CHECKPOINT_DIR),
             help="Path to fine-tuned BioBERT checkpoint. Falls back to offline rules if missing.",
         )
         resolved = _resolve_checkpoint_dir(checkpoint_input)
         if resolved is not None:
-            st.success("Checkpoint detected")
+            st.success("AI model loaded (Checkpoint detected)")
         else:
-            st.info("Offline rule-based fallback active (no checkpoint on disk)")
+            st.info(
+                "Using offline symptom rules "
+                "(Offline rule-based fallback active — no checkpoint on disk)"
+            )
         use_nllb = st.checkbox(
-            "Offline NLLB-200 Translation (600M)",
+            "Translate Hindi & Odia Offline (Offline NLLB-200 Translation, 600M)",
             value=True,
             help=(
                 "Uses facebook/nllb-200-distilled-600M offline for full Hindi/Odia "
@@ -556,9 +589,13 @@ def main() -> None:
             ),
         )
 
-    st.title("Healthcare E-Consultation Sentiment & Urgency")
+    st.title("Patient Message Checker (Healthcare E-Consultation Sentiment & Urgency)")
     tab_live, tab_samples, tab_benchmarks = st.tabs(
-        ["Live Analyzer", "Sample Explorer", "Model Benchmarks"]
+        [
+            "Check a Message (Live Analyzer)",
+            "Try Example Messages (Sample Explorer)",
+            "Compare AI Models (Model Benchmarks)",
+        ]
     )
 
     with tab_live:
