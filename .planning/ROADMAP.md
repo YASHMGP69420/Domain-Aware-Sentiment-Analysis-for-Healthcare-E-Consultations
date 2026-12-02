@@ -19,7 +19,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Clinical Urgency & Multilingual Inference** - Independent Critical/Non-Critical urgency triage (negation/temporal guards, >128-token chunking) and EN/HI/OR Translate-then-Explain routing (completed 2026-12-02)
 - [x] **Phase 6: Interactive Clinical Dashboard** - Streamlit web app for real-time EN/HI/OR analysis, urgency alerts, SHAP highlights, sample explorer, and benchmark inspection (completed 2026-12-02)
 - [ ] **Phase 7: Conversational Symptom Confirmation & Guided Intake**
-- [ ] **Phase 8: Free Voice-to-Text Input**
+- [x] **Phase 8: Free Voice-to-Text Input** (completed 2026-12-02)
 
 ## Phase Details
 
@@ -128,8 +128,8 @@ Plans:
 **Goal:** Clinicians and patients can record English, Hindi, or Odia voice input in the Streamlit dashboard using zero-API-key speech-to-text (`SpeechRecognition` + optional offline `faster-whisper` fallback) and review/edit the transcribed text before analysis
 **Requirements**: VOICE-01, VOICE-02, VOICE-03, VOICE-04, VOICE-05
 **Depends on:** Phase 7
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
-- [ ] 08-01-PLAN.md — Tracer-first voice-to-text slice (`speech.py`, EN/HI/OR `i18n.py`, `_render_voice_recorder` in `dashboard.py`, unit & `AppTest` tests)
-- [ ] 08-02-PLAN.md — Package legitimacy checkpoint, `pyproject.toml`/`requirements.txt` updates, `SpeechRecognition` install, and full verification
+- [x] 08-01-PLAN.md — Tracer-first voice-to-text slice (`speech.py`, EN/HI/OR `i18n.py`, `_render_voice_recorder` in `dashboard.py`, unit & `AppTest` tests)
+- [x] 08-02-PLAN.md — Package legitimacy checkpoint, `pyproject.toml`/`requirements.txt` updates, `SpeechRecognition` install, and full verification
