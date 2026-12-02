@@ -31,27 +31,27 @@ CUSTOM_CSS = """
 <style>
 html, body, [class*="css"] {
     font-family: Inter, system-ui, -apple-system, sans-serif;
-    color: #0F172A;
+    color: #F8FAFC;
 }
 .stApp {
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: #0F172A;
+    color: #F8FAFC;
 }
 .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label, .stApp span {
-    color: #0F172A;
+    color: #F8FAFC;
 }
 section[data-testid="stSidebar"] {
-    background-color: #F1F5F9;
-    color: #0F172A;
+    background-color: #1E293B;
+    color: #F8FAFC;
 }
 .stTextArea textarea, .stTextInput input, .stSelectbox div[data-baseweb="select"] {
-    background-color: #FFFFFF;
-    color: #0F172A;
-    border-color: #CBD5E1;
+    background-color: #1E293B;
+    color: #F8FAFC;
+    border-color: #334155;
 }
 .stButton > button[kind="primary"] {
     background-color: #0F766E;
-    border-color: #0F766E;
+    border-color: #14B8A6;
     color: #FFFFFF !important;
     min-height: 44px;
     font-weight: 600;
@@ -60,40 +60,42 @@ section[data-testid="stSidebar"] {
     color: #FFFFFF !important;
 }
 .stButton > button[kind="secondary"] {
-    background-color: #FFFFFF;
-    color: #0F172A;
-    border-color: #CBD5E1;
+    background-color: #1E293B;
+    color: #F8FAFC;
+    border-color: #475569;
     min-height: 44px;
 }
 button[data-baseweb="tab"] {
     min-height: 44px;
     font-weight: 600;
-    color: #334155;
+    color: #CBD5E1;
 }
 button[data-baseweb="tab"][aria-selected="true"] {
-    border-bottom: 3px solid #0F766E;
-    color: #0F766E;
+    border-bottom: 3px solid #14B8A6;
+    color: #14B8A6;
 }
 .urgency-critical {
-    background-color: #FEF2F2;
-    border-left: 6px solid #DC2626;
+    background-color: #450A0A;
+    border-left: 6px solid #EF4444;
     padding: 16px;
     border-radius: 6px;
-    color: #991B1B;
+    color: #FEE2E2;
     margin-bottom: 16px;
 }
 .urgency-normal {
-    background-color: #F0FDF4;
-    border-left: 6px solid #0F766E;
+    background-color: #042F2E;
+    border-left: 6px solid #14B8A6;
     padding: 16px;
     border-radius: 6px;
-    color: #115E59;
+    color: #CCFBF1;
     margin-bottom: 16px;
 }
 .empty-state-card {
-    background-color: #F1F5F9;
+    background-color: #1E293B;
+    color: #E2E8F0;
     padding: 24px;
     border-radius: 8px;
+    border: 1px solid #334155;
     margin-top: 16px;
 }
 </style>
