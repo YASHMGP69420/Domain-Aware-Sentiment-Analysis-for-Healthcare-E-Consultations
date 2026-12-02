@@ -63,6 +63,13 @@ CLINICAL_GLOSSARY: dict[str, dict[str, str]] = {
         "ଭଲ ଅନୁଭବ କରୁଛି": "feeling better",
         "ଔଷଧ": "medication",
         "ଡାକ୍ତର": "doctor",
+        "ମୋର": "my",
+        "ମୋତେ": "I have",
+        "ପ୍ରବଳ": "severe",
+        "ଯନ୍ତ୍ରଣା": "pain",
+        "ହେଉଛି": "",
+        "ଅଛି": "",
+        "ଏବଂ": "and",
     },
 }
 
