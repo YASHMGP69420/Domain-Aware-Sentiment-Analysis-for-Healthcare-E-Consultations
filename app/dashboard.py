@@ -201,7 +201,7 @@ def _render_live_analyzer(checkpoint_path: str | None) -> None:
         else:
             try:
                 with st.spinner("Analyzing sentiment, urgency, and SHAP attributions..."):
-                    pipeline = load_pipeline(checkpoint_path)
+                    pipeline = load_pipeline(checkpoint_path, use_nllb=use_nllb)
                     result = pipeline.analyze(text)
                     explainer = load_explainer(checkpoint_path)
                     shap_result = explainer.explain(result.translated_text) if explainer else None
