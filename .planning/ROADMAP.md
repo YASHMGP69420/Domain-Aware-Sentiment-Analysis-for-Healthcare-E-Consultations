@@ -125,10 +125,11 @@ Plans:
 
 ### Phase 8: Free Voice-to-Text Input
 
-**Goal:** [To be planned]
-**Requirements**: TBD
+**Goal:** Clinicians and patients can record English, Hindi, or Odia voice input in the Streamlit dashboard using zero-API-key speech-to-text (`SpeechRecognition` + optional offline `faster-whisper` fallback) and review/edit the transcribed text before analysis
+**Requirements**: VOICE-01, VOICE-02, VOICE-03, VOICE-04, VOICE-05
 **Depends on:** Phase 7
-**Plans:** 0 plans
+**Plans:** 2 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 8 to break down)
+- [ ] 08-01-PLAN.md — Tracer-first voice-to-text slice (`speech.py`, EN/HI/OR `i18n.py`, `_render_voice_recorder` in `dashboard.py`, unit & `AppTest` tests)
+- [ ] 08-02-PLAN.md — Package legitimacy checkpoint, `pyproject.toml`/`requirements.txt` updates, `SpeechRecognition` install, and full verification
