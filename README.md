@@ -1,3 +1,13 @@
+---
+title: Healthcare Sentiment Dashboard
+emoji: 🏥
+colorFrom: green
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Domain-Aware Sentiment Analysis for Healthcare E-Consultations
 
 An explainable, domain-adaptive NLP pipeline and interactive clinical dashboard for analyzing patient sentiment, clinical urgency, and token-level attributions in healthcare e-consultations (English, Hindi, and Odia).
